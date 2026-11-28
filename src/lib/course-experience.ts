@@ -54,7 +54,31 @@ export type CourseExperience = {
   gurukulaLead?: string;
   /** Draft: hidden on the live site (page and lists) but visible on Vercel previews and in admin. */
   draft?: boolean;
-  path?: { title: string; text: string }[];
+  path?: { title: string; text: string; note?: string }[];
+  /** A separate batch for US time zones (Rudra): banner for US visitors, a third price card (#usa-batch), links. */
+  usaBatch?: {
+    banner: string;
+    title: string;
+    tag: string;
+    price: string;
+    per: string;
+    priceLine: string;
+    lines: string[];
+    includes: string[];
+    masterclass: { label: string; href: string };
+    /** Razorpay US$ payment link; until it is set, "Enrol" opens WhatsApp. */
+    enrolHref: string;
+    /** The USA batch's own page. */
+    page: string;
+    /** Short pitch for the slim card on the main course page. */
+    teaser: string[];
+    start: string;
+    time: string;
+  };
+  /** This entry is the USA batch page itself (hero, fees and final section are the USA batch). */
+  usaPage?: boolean;
+  /** Small line under "Group class" on the price card. */
+  groupNote?: string;
   teachers?: TeacherId[];
   testimonials?: Testimonial[];
   finalLine?: string;
@@ -252,10 +276,36 @@ export const COURSE_EXPERIENCE: Record<string, CourseExperience> = {
     ],
     journeyNote: "The goal is not to finish Rudram. The goal is for Rudram to *become yours*.",
     path: [
-      { title: "1 · Rudram", text: "Namakam · anuvākas 1–11" },
+      { title: "1 · Rudram", text: "Namakam · anuvākas 1–11", note: "USA batch: Rudram (Namakam) in two 3‑month terms, from 5 Jan 2027." },
       { title: "2 · Chamakam", text: "anuvākas 1–11" },
       { title: "3 · Puruṣa Sūktam", text: "hymn to the Cosmic Person" },
     ],
+    usaBatch: {
+      banner: "New · USA batch: Tue & Thu, 8:30 PM ET, from 5 Jan · Free masterclass 12 Dec →",
+      title: "USA batch · Namakam",
+      tag: "Founding batch",
+      price: "$350",
+      per: " / term",
+      priceLine: "$650 both terms · $300 for Term 1 if enrolled by 15 Dec",
+      lines: [
+        "Tue & Thu, 8:30–9:30 PM ET (7:30 CT · 5:30 PT)",
+        "Starts Tue 5 Jan 2027",
+        "6 months in 2 terms",
+        "Max 8 students",
+        "Live on Google Meet, recorded",
+      ],
+      includes: ["Weekly voice-note correction", "Practice audio at 3 speeds", "Course manual", "Milestone recitals", "Completion letter"],
+      masterclass: {
+        label: "Join the free masterclass · Sat 12 Dec, 11 AM ET",
+        href: "https://wa.me/919108787550?text=Namaste%2C%20I%27d%20like%20to%20join%20the%20free%20Rudram%20masterclass%20(USA)",
+      },
+      enrolHref: "https://rzp.io/rzp/rudram-usa",
+      page: "/courses/rudram-usa",
+      teaser: ["US evening time · Tue & Thu, 8:30 PM ET", "Max 8 students", "Weekly voice-note correction", "Practice audio at 3 speeds", "Milestone recitals"],
+      start: "Starts Tue 5 Jan 2027",
+      time: "Tue & Thu · 8:30–9:30 PM ET (7:30 CT · 5:30 PT)",
+    },
+    groupNote: "Classes in Indian time (IST)",
     supportTitle: "Learn live. *Never alone.*",
     support: [
       { title: "Live classes", text: "Chant together with the Āchārya on Google Meet and get feedback on svara and flow.", live: true },
@@ -342,6 +392,7 @@ export const COURSE_EXPERIENCE: Record<string, CourseExperience> = {
       signoff: "With praṇāms, Dr. Karthik Sharma & Vid. Jyothi Sharma",
     },
     faqs: [
+      { question: "Is there a batch for US time zones?", answer: "Yes. Tuesdays and Thursdays at 8:30 PM Eastern, starting 5 January 2027, in a group of at most 8. See the [USA batch page](/courses/rudram-usa)." },
       { question: "I have never chanted Sanskrit. Can I join?", answer: "Yes. Module 0 starts from the sounds and the svara marks. Most of our students have no Sanskrit background." },
       { question: "How long does it take to learn the whole Rudram?", answer: "The full course takes about 1 year. The batch moves anuvāka by anuvāka — Namakam first, then Chamakam and Puruṣa Sūktam. With regular classes and 20–30 minutes of daily practice, you will chant with growing confidence week by week." },
       { question: "Which svara tradition do you teach?", answer: "The Taittirīya (Kṛṣṇa Yajurveda) svara as taught in the Śṛṅgeri tradition. Regional styles differ slightly, and we explain this in Module 0." },
@@ -738,6 +789,63 @@ export const COURSE_EXPERIENCE: Record<string, CourseExperience> = {
 /** True for a draft course on the live site. */
 export const isHiddenCourse = (slug: string) =>
   !!COURSE_EXPERIENCE[slug]?.draft && process.env.VERCEL_ENV === "production";
+
+// ---------------- Śrī Rudram · USA batch (its own page, /courses/rudram-usa; uses the Rudra course record) ----------------
+{
+  const r = COURSE_EXPERIENCE["rudrachamakam-course"];
+  const keepFaq = (q: string) => !/^(Is there a batch for US|How long does it take|How do the fees work|Are there food or lifestyle)/.test(q);
+  COURSE_EXPERIENCE["rudram-usa"] = {
+    ...r,
+    usaPage: true,
+    eyebrow: "Live online · USA evening batch",
+    subtitle: "Namakam from the Kṛṣṇa Yajurveda · USA batch",
+    lead: "Learn the Namakam of Śrī Rudram with correct *svara*, *padapāṭha* and word-by-word meaning — live on US evenings, in a small group of at most 8, with your chanting corrected every week.",
+    heroCard: { icon: "lotus", title: "Free masterclass", text: "Sat 12 Dec · 11 AM ET" },
+    facts: [
+      ["Tue & Thu", "8:30–9:30 PM ET"],
+      ["6 months", "2 terms · Namakam"],
+      ["Max 8 students", "founding batch"],
+      ["Voice-note correction", "every week"],
+      ["Recordings", "of every class"],
+    ],
+    path: undefined,
+    curriculum: r.curriculum && {
+      intro: "The USA batch covers the Namakam — Foundations and all eleven anuvākas — over two 3‑month terms. Every lesson uses the Devanagari text with svara marks, transliteration, padapāṭha and word meaning.",
+      modules: r.curriculum.modules.slice(0, 12),
+    },
+    faqs: [
+      { question: "When are the classes?", answer: "Tuesdays and Thursdays, 8:30–9:30 PM Eastern (7:30 Central · 5:30 Pacific), starting Tuesday 5 January 2027. Every class is recorded." },
+      { question: "What does the USA batch cost?", answer: "$350 per term (two terms), or $650 for both terms. Founding students pay $300 for Term 1 if they enrol by 15 December." },
+      { question: "Who may enrol?", answer: "Everyone who has unwavering *śraddhā* towards Śiva. Our paramparā has never turned anyone away because of gender, caste or region — so we welcome every sincere seeker, wherever you live." },
+      { question: "Can women chant Śrī Rudram?", answer: "Yes, without any doubt. Women are warmly welcome to learn and chant these mantras." },
+      { question: "I’m a woman. Can I continue during menstruation?", answer: "We recommend resting from loud chanting during menstruation. You can still chant mentally, listen to the lessons and contemplate the meaning. If you miss a live class, watch the recording and rejoin the next class when you are ready. If you are unsure how to continue during this time, ask the Āchārya directly in class or personally." },
+      { question: "I’m a woman. Can I learn or chant during pregnancy?", answer: "Yes. Pregnancy itself does not prevent listening, learning or gentle chanting. Please follow your doctor’s advice if you have any medical restrictions or pregnancy-related concerns." },
+      { question: "Do I need to follow any food or lifestyle discipline?", answer: "It is best to avoid alcohol and intoxication around learning and practice, and ideally to keep a more *sāttvic* lifestyle during the journey. If possible, avoiding non-vegetarian food on chanting or practice days is also a good discipline." },
+      { question: "Why does it cost more than the regular batch?", answer: "The regular batch runs in Indian time (IST), which is early morning or late night in the US. The USA batch is on US evenings, with at most 8 students, weekly voice-note correction, practice audio at 3 speeds and milestone recitals." },
+      ...(r.faqs || []).filter((f) => keepFaq(f.question)),
+    ],
+    benefits: r.benefits?.map((b) => (b.title === "Understanding, not just sound" ? { ...b, text: "Know the meaning of every salutation you offer to Rudra." } : b)),
+    onboarding: {
+      title: "How your sādhana begins",
+      steps: [
+        "Join the free masterclass on Saturday 12 December, 11 AM ET (optional).",
+        "Enrol and pay securely online.",
+        "Within 24 hours, we add you to the USA batch WhatsApp group.",
+        "Receive the Rudra Śikṣā course manual.",
+        "Begin on Tuesday 5 January, 8:30 PM ET, with Module 0: sound and svara.",
+        "Chant daily, even if only one line.",
+      ],
+    },
+    finalTitle: "Chant Śrī Rudram on your *US evenings*",
+    finalLine: "Start with the free masterclass on Saturday 12 December, 11 AM ET.",
+    goDeeper: undefined,
+    share: { title: "Śrī Rudram · USA Evening Batch | Mantra Academy", text: "Learn the Namakam live on Tue & Thu evenings (8:30 PM ET), max 8 students, from 5 Jan 2027. Free masterclass on 12 Dec." },
+    seo: {
+      title: "Learn Sri Rudram in the USA | Live Evening Classes (ET) | Mantra Academy",
+      description: "Learn the Namakam of Śrī Rudram live on Tuesday & Thursday evenings, 8:30 PM Eastern, in a group of at most 8 — svara, meaning and weekly correction. Starts 5 January 2027.",
+    },
+  };
+}
 
 export function getCourseExperience(slug: string): CourseExperience {
   return COURSE_EXPERIENCE[slug] || {};

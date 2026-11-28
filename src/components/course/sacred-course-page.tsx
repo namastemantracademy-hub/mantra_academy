@@ -19,6 +19,7 @@ const STEP_ICONS: IllusName[] = ["palm", "sound", "kalasha", "flowers", "arati",
 const FACT_ICONS: IllusName[] = ["s-live", "s-cal", "s-lang", "s-rec", "s-book"];
 const SUPPORT_ICONS: IllusName[] = ["s-live", "hand", "ear", "s-rec", "s-book", "lotus"];
 const WHATSAPP = "https://wa.me/919108787550";
+const USA_ENROL_FALLBACK = `${WHATSAPP}?text=${encodeURIComponent("Namaste, I'd like to enrol in the Rudram USA batch.")}`;
 const DEFAULT_SUPPORT = [
   { title: "Live classes", text: "On Google Meet, with your āchārya.", live: true },
   { title: "Chanting correction", text: "Your pronunciation corrected, one by one, in class." },
@@ -58,20 +59,27 @@ function Mandala() {
 
 const DEFAULT_GROUP_INCLUDES = ["Live classes on Google Meet", "Fixed batch timing, small group", "Every class recorded", "WhatsApp group support"];
 
-export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PRICING }: { course: Course & { _id?: string }; personalPricing?: PersonalPricing }) {
+export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PRICING, experienceKey }: { course: Course & { _id?: string }; personalPricing?: PersonalPricing; experienceKey?: string }) {
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [personalOpen, setPersonalOpen] = useState(false);
   // Show US$ first to visitors outside India (guessed from their time zone; they can switch).
   const [abroad, setAbroad] = useState(false);
+  const [inUS, setInUS] = useState(false);
   useEffect(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
       if (tz && !/^Asia\/(Kolkata|Calcutta)$/.test(tz)) setAbroad(true);
+      if (tz.startsWith("America/") || tz === "Pacific/Honolulu") setInUS(true);
     } catch {}
   }, []);
   const [waitOpen, setWaitOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const x = getCourseExperience(course.slug);
+  const x = getCourseExperience(experienceKey || course.slug);
+  const usa = x.usaBatch;
+  // The USA batch's own page: hero, fees and final section show the USA batch only.
+  const usaPage = Boolean(x.usaPage && usa);
+  const usaEnrol = usa ? usa.enrolHref || USA_ENROL_FALLBACK : "";
+  const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
   const title = x.displayTitle || course.title;
   const full = normalizeFeeType(course.feeType) === "full";
   const price = typeof course.price === "number" ? course.price : undefined;
@@ -187,10 +195,27 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
         <Mandala />
         <div className="wrap grid">
           <div className="hero-text">
-            <div className="eyebrow">✦ {waitlist ? `${(x.eyebrow || "Live online course").replace(/\s*·\s*Registrations open/i, "")} · Waitlist open` : x.eyebrow || "Live online course · Registrations open"}</div>
+            <div className="eyebrow">✦ {usaPage ? x.eyebrow : waitlist
+              ? <>{(x.eyebrow || "Live online course").replace(/\s*·\s*Registrations open/i, "")}{usa && inUS ? null : " · Waitlist open"}</>
+              : x.eyebrow || "Live online course · Registrations open"}</div>
+            {usa && !usaPage && inUS && waitlist && (
+              <a className="usa-banner" href={usa.page}><span className="nb">New</span><span>{usa.banner.replace(/^New · /, "").replace(/ →$/, "\u00a0→")}</span></a>
+            )}
             <h1>{title}</h1>
             {subtitle ? <div className="sub">{subtitle}</div> : <div />}
             <p className="lead"><Emph text={lead} /></p>
+            {usaPage && usa ? (
+              <div className="batch">
+                <div className="bhead"><span className="blabel">USA batch</span><span className="bpill">{usa.tag} · max 8</span></div>
+                <div className="bdate"><Illus name="s-cal" />{usa.start}</div>
+                <div className="binfo">{usa.time}</div>
+                <div className="amt usa-amt">{usa.price}<span className="per">{usa.per}</span><small>{usa.priceLine}</small></div>
+                <div className="usa-btns">
+                  <a className="btn" href={usa.masterclass.href} {...ext}>Join the free masterclass →</a>
+                  <a className="btn ghost" href={usaEnrol} {...ext}>Enrol →</a>
+                </div>
+              </div>
+            ) : (
             <div className="batch">
               <div className="bhead"><span className="blabel">{batch.label}</span>{batch.pill && <span className="bpill">{batch.pill}</span>}</div>
               <div className="bdate"><Illus name="s-cal" />{batch.date}</div>
@@ -200,8 +225,10 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
                 <button type="button" className="btn" onClick={enroll}>{cta} →</button>
               </div>
               {offerPersonal && <a className="one2one" href="#pricing">Prefer one-to-one classes? <b>See personal classes ↓</b></a>}
+              {usa && <a className="one2one" href={usa.page}>In the USA? <b>See the evening US batch →</b></a>}
             </div>
-            <div className="assure"><span>Refund within 7 days</span><span>Recordings of every class</span><span>Secure payment</span></div>
+            )}
+            <div className="assure">{usaPage ? <><span>Max 8 students</span><span>Recordings of every class</span><span>Refund within 7 days</span></> : <><span>Refund within 7 days</span><span>Recordings of every class</span><span>Secure payment</span></>}</div>
             <div className="world"><b>220+ students</b> in <b>12 countries</b> · India · USA · UAE · Germany</div>
           </div>
           {heroImage && (
@@ -241,7 +268,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
         <nav className="pnav" aria-label="On this page">
           <div className="wrap">
             {navItems.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
-            <button type="button" className="btn sm" onClick={enroll}>{cta}</button>
+            {usaPage && usa ? <a className="btn sm" href={usa.masterclass.href} {...ext}>Free masterclass</a> : <button type="button" className="btn sm" onClick={enroll}>{cta}</button>}
           </div>
         </nav>
       )}
@@ -348,7 +375,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
               {x.path.map((p, i) => (
                 <React.Fragment key={i}>
                   {i > 0 && <span className="parr" aria-hidden>›</span>}
-                  <div className={`pn${i === 0 ? " on" : ""}`} data-rv><b>{p.title}</b><small>{p.text}</small></div>
+                  <div className={`pn${i === 0 ? " on" : ""}`} data-rv><b>{p.title}</b><small>{p.text}</small>{p.note && <small className="pn-note">{p.note}</small>}</div>
                 </React.Fragment>
               ))}
             </div>
@@ -417,15 +444,43 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
         </div></section>
       )}
 
+      {/* PRICING · USA batch page */}
+      {usaPage && usa && (
+        <section id="pricing"><div className="wrap center">
+          <div className="eyebrow" data-rv>Fees · USA batch</div>
+          <h2 className="h" data-rv>Begin your <em>{x.journeyTitle || title}</em> sādhana</h2>
+          <div className="price-solo">
+            {usa && (
+              <div className="price-card usa" id="usa-batch" data-rv>
+                <div className="pc-kind"><Illus name="s-cal" /><div><b>{usa.title}</b><small>Evening classes for US time zones</small></div><span className="pc-tag">{usa.tag}</span></div>
+                <div className="usa-body">
+                  <div>
+                    <div className="pc-head"><div className="amt">{usa.price}<span className="per">{usa.per}</span><small>{usa.priceLine}</small></div></div>
+                    <ul className="usa-lines">{usa.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+                  </div>
+                  <ul>{usa.includes.map((t) => <li key={t}>{t}</li>)}</ul>
+                </div>
+                <div className="usa-btns">
+                  <a className="btn" href={usa.masterclass.href} target="_blank" rel="noopener noreferrer">{usa.masterclass.label}</a>
+                  <a className="btn ghost" href={usaEnrol} target="_blank" rel="noopener noreferrer">Enrol →</a>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="assure center-row"><span>Refund within 7 days or before your 2nd class</span><span>Secure payment by Razorpay</span></div>
+        </div></section>
+      )}
+
       {/* PRICING */}
-      {amount && (x.includes || offerPersonal) && (
+      {!usaPage && amount && (x.includes || offerPersonal) && (
         <section id="pricing"><div className="wrap center">
           <div className="eyebrow" data-rv>{offerPersonal ? "Choose how you learn" : "Fees"}</div>
           <h2 className="h" data-rv>Begin your <em>{x.journeyTitle || title}</em> sādhana</h2>
           {curToggle}
+          <div className="price-stack">
           <div className={offerPersonal ? "price-duo" : ""}>
             <div className="price-card" data-rv>
-              {offerPersonal && <div className="pc-kind"><Illus name="s-live" /><div><b>Group class</b><small>Learn live with a small batch</small></div></div>}
+              {offerPersonal && <div className="pc-kind"><Illus name="s-live" /><div><b>Group class</b><small>{x.groupNote || "Learn live with a small batch"}</small></div></div>}
               <div className="pc-head"><div className="amt">{groupMain}<small>{groupAlt ? `${groupAlt} · ` : ""}{feeLabel(course.feeType)}</small></div><div className="pc-date"><span className="blabel">{batch.label}</span><b>{batch.date}</b>{course.batchInfo && <small>{course.batchInfo}</small>}</div></div>
               <ul>{(x.includes || DEFAULT_GROUP_INCLUDES).map((t) => <li key={t}>{t}</li>)}</ul>
               <button type="button" className="btn wide" onClick={enroll}>{cta} →</button>
@@ -441,6 +496,16 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
                 <p className="fee-note">Monthly subscription with a dedicated time slot. We agree your slot on WhatsApp first, then send a secure payment link — no payment now.</p>
               </div>
             )}
+          </div>
+          {usa && (
+            <a className="usa-teaser" href={usa.page} style={{ order: abroad ? -1 : 0 }} data-rv>
+              <div className="ut-main">
+                <div className="ut-head"><b>{usa.title}</b><span className="pc-tag">{usa.tag}</span></div>
+                <ul>{usa.teaser.map((t) => <li key={t}>{t}</li>)}</ul>
+              </div>
+              <div className="ut-side"><div className="amt">{usa.price}<span className="per">{usa.per}</span></div><span className="btn ghost">See the USA batch →</span></div>
+            </a>
+          )}
           </div>
           {offerPersonal && <div className="assure center-row"><span>Refund within 7 days or before your 2nd class</span><span>Secure payment by Razorpay</span></div>}
         </div></section>
@@ -524,11 +589,24 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
           <Illus name="diya" />
           <h2 className="h">{x.finalTitle ? <Emph text={x.finalTitle} em /> : <>Begin your <em>{title}</em></>}</h2>
           <p className="lead">{x.finalLine || "Learn it the traditional way — live, guided and personal."}</p>
+          {usaPage && usa ? <>
+            <div className="fdate"><span className="blabel">USA batch</span> <b>{usa.start}</b> · {usa.time}</div>
+            <div className="amt">{usa.price}<small>per term · {usa.priceLine}</small></div>
+            <div className="final-btns">
+              <a className="btn" href={usa.masterclass.href} {...ext}>Join the free masterclass →</a>
+              <a className="btn ghost" href={usaEnrol} {...ext}>Enrol →</a>
+            </div>
+            <div className="assure"><span>Max 8 students</span><span>Refund within 7 days</span><span>Secure payment by Razorpay</span></div>
+          </> : <>
           <div className="fdate"><span className="blabel">{batch.label}</span> <b>{batch.date}</b>{course.batchInfo ? <> · {course.batchInfo}</> : null}</div>
           {amount && <div className="amt">{amount}<small>{feeLabel(course.feeType)}</small></div>}
-          <button type="button" className="btn" onClick={enroll}>{cta} →</button>
+          <div className="final-btns">
+            <button type="button" className="btn" onClick={enroll}>{cta} →</button>
+            {usa && <a className="btn ghost" href={usa.page}>USA batch →</a>}
+          </div>
           <p className="fee-note" style={{ margin: "16px auto 0" }}>{feeNote(course.feeType)}</p>
           <div className="assure"><span>Refund within 7 days</span><span>Secure payment by Razorpay</span></div>
+          </>}
         </div>
       </div></section>
 
@@ -549,7 +627,9 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
 
       <div className="wrap"><div className="final-pad" /></div>
 
-      {amount && (
+      {usaPage && usa ? (
+        <div className="mobilebar"><div className="amt">{usa.price}<small>per term · max 8</small></div><a className="btn" href={usa.masterclass.href} {...ext}>Free masterclass</a></div>
+      ) : amount && (
         <div className="mobilebar"><div className="amt">{amount}<small>{batch.short}</small></div><button type="button" className="btn" onClick={enroll}>{cta}</button></div>
       )}
     </div>

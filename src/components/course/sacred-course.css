@@ -751,3 +751,49 @@
 .sacred .teachers.three .t{grid-template-columns:1fr;text-align:center;justify-items:center;align-items:start}
 .sacred .teachers.three .t .ph{margin:14px auto 10px}
 .sacred .teachers.three .t h4{font-size:25px}
+
+/* Rudra · USA batch */
+.sacred .usa-banner{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:7px 14px 7px 7px;border:1px solid rgba(224,178,92,.55);border-radius:999px;background:rgba(224,178,92,.08);color:var(--ivory);font-size:13.5px;line-height:1.35;text-decoration:none}
+.sacred .usa-banner .nb{flex:none;background:var(--gold2);color:#2a1206;font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 9px}
+.sacred .usa-banner:hover{background:rgba(224,178,92,.15)}
+.sacred .price-card.usa{grid-column:1/-1;margin-left:0;margin-right:0;scroll-margin-top:130px}
+.sacred .usa-body{display:grid;grid-template-columns:1fr 1fr;gap:8px 36px;align-items:start}
+.sacred .usa-body ul{margin:4px 0 0}
+.sacred .price-card ul.usa-lines{margin:16px 0 0;gap:7px}
+.sacred .price-card .usa-lines li{padding-left:22px;font-size:14.5px;color:var(--body)}
+.sacred .price-card .usa-lines li:before{content:"✦";font-size:11px;top:3px;font-weight:400}
+.sacred .usa-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.sacred .usa-btns .btn{flex:1 1 260px;justify-content:center;text-align:center}
+.sacred .pn .pn-note{display:block;margin-top:6px;max-width:260px;color:var(--gold-soft)}
+.sacred .final-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media (max-width:760px){
+  .sacred .usa-body{grid-template-columns:1fr}
+  .sacred .usa-body ul{margin-top:16px}
+  .sacred .usa-banner{border-radius:16px;align-items:flex-start}
+  .sacred .price-card.usa .pc-kind{flex-wrap:wrap;row-gap:12px}
+  .sacred .price-card.usa .pc-tag{order:-1;margin:0 100% 0 0}
+}
+/* USA batch: page fees, hero box, slim card on the main page */
+.sacred .price-stack{display:flex;flex-direction:column}
+.sacred .price-solo{max-width:1000px;margin:0 auto}
+.sacred .price-solo .price-card{max-width:none;margin-top:30px}
+.sacred .batch .usa-amt{margin-top:16px}
+.sacred .batch .usa-amt .per{font:500 16px var(--sans);color:var(--soft)}
+.sacred .batch .usa-btns{margin-top:16px}
+.sacred .usa-teaser{display:flex;gap:24px;align-items:center;justify-content:space-between;max-width:1000px;width:100%;margin:30px auto 0;padding:22px 28px;text-align:left;text-decoration:none;border:1px dashed rgba(224,178,92,.6);border-radius:22px;background:rgba(224,178,92,.05);color:var(--text)}
+.sacred .usa-teaser:hover{background:rgba(224,178,92,.1)}
+.sacred .ut-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sacred .ut-head b{font:600 24px/1.1 var(--serif);color:var(--ivory)}
+.sacred .ut-head .pc-tag{margin-left:0}
+.sacred .usa-teaser ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.sacred .usa-teaser li{font-size:14px;color:var(--body)}
+.sacred .usa-teaser li:before{content:"✦ ";color:var(--gold);font-size:11px}
+.sacred .ut-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
+.sacred .ut-side .amt{font:600 30px var(--serif);color:var(--ivory)}
+.sacred .ut-side .per{font:500 15px var(--sans);color:var(--soft)}
+@media (max-width:760px){
+  .sacred .usa-teaser{flex-direction:column;align-items:flex-start;padding:20px}
+  .sacred .ut-side{align-items:flex-start;width:100%}
+  .sacred .ut-side .btn{width:100%;justify-content:center}
+}
+.sacred .pnav a.btn{color:#2a1206;text-transform:none;letter-spacing:0;font-size:14px}
