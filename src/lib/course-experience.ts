@@ -398,7 +398,10 @@ export const COURSE_EXPERIENCE: Record<string, CourseExperience> = {
       { question: "Which svara tradition do you teach?", answer: "The Taittirīya (Kṛṣṇa Yajurveda) svara as taught in the Śṛṅgeri tradition. Regional styles differ slightly, and we explain this in Module 0." },
       { question: "Will I learn the meaning?", answer: "Yes — word by word for every mantra, with the deeper significance from traditional commentaries." },
       { question: "Do you teach Laghunyāsa and Rudrābhiṣeka?", answer: "The Dhyāna śloka is part of Module 0. Laghunyāsa and the Rudrābhiṣeka procedure will be offered as a separate course." },
-      { question: "Are there food or lifestyle guidelines?", answer: "Chant after a bath, in clean clothes, at a regular time. Many sādhakas avoid alcohol and meat on the days they chant. Sincerity matters most." },
+      { question: "Can women chant Śrī Rudram?", answer: "Yes, without any doubt. Women are warmly welcome to learn and chant these mantras." },
+      { question: "I’m a woman. Can I continue during menstruation?", answer: "We recommend resting from loud chanting during menstruation. You can still chant mentally, listen to the lessons and contemplate the meaning. If you miss a live class, watch the recording and rejoin the next class when you are ready. If you are unsure how to continue during this time, ask the Āchārya directly in class or personally." },
+      { question: "I’m a woman. Can I learn or chant during pregnancy?", answer: "Yes. Pregnancy itself does not prevent listening, learning or gentle chanting. Please follow your doctor’s advice if you have any medical restrictions or pregnancy-related concerns." },
+      { question: "Do I need to follow any food or lifestyle discipline?", answer: "It is best to avoid alcohol and intoxication around learning and practice, and ideally to keep a more *sāttvic* lifestyle during the journey. If possible, avoiding non-vegetarian food on chanting or practice days is also a good discipline." },
       { question: "What if I miss a class?", answer: "Every class is recorded. Watch it, practise, and bring your doubts to the next class or the WhatsApp group." },
       { question: "How does chanting correction work?", answer: "In class, the Āchārya listens to each student and corrects svara and pronunciation one by one. Between classes, you can send a voice note on WhatsApp." },
       { question: "How do the fees work?", answer: "The amount you pay here is your registration fee and also counts as your first month's fee. Fees from the second month are collected separately; we share the details after you join." },
@@ -793,7 +796,7 @@ export const isHiddenCourse = (slug: string) =>
 // ---------------- Śrī Rudram · USA batch (its own page, /courses/rudram-usa; uses the Rudra course record) ----------------
 {
   const r = COURSE_EXPERIENCE["rudrachamakam-course"];
-  const keepFaq = (q: string) => !/^(Is there a batch for US|How long does it take|How do the fees work|Are there food or lifestyle)/.test(q);
+  const keepFaq = (q: string) => !/^(Is there a batch for US|How long does it take|How do the fees work)/.test(q);
   COURSE_EXPERIENCE["rudram-usa"] = {
     ...r,
     usaPage: true,
@@ -817,10 +820,6 @@ export const isHiddenCourse = (slug: string) =>
       { question: "When are the classes?", answer: "Tuesdays and Thursdays, 8:30–9:30 PM Eastern (7:30 Central · 5:30 Pacific), starting Tuesday 5 January 2027. Every class is recorded." },
       { question: "What does the USA batch cost?", answer: "$350 per term (two terms), or $650 for both terms. Founding students pay $300 for Term 1 if they enrol by 15 December." },
       { question: "Who may enrol?", answer: "Everyone who has unwavering *śraddhā* towards Śiva. Our paramparā has never turned anyone away because of gender, caste or region — so we welcome every sincere seeker, wherever you live." },
-      { question: "Can women chant Śrī Rudram?", answer: "Yes, without any doubt. Women are warmly welcome to learn and chant these mantras." },
-      { question: "I’m a woman. Can I continue during menstruation?", answer: "We recommend resting from loud chanting during menstruation. You can still chant mentally, listen to the lessons and contemplate the meaning. If you miss a live class, watch the recording and rejoin the next class when you are ready. If you are unsure how to continue during this time, ask the Āchārya directly in class or personally." },
-      { question: "I’m a woman. Can I learn or chant during pregnancy?", answer: "Yes. Pregnancy itself does not prevent listening, learning or gentle chanting. Please follow your doctor’s advice if you have any medical restrictions or pregnancy-related concerns." },
-      { question: "Do I need to follow any food or lifestyle discipline?", answer: "It is best to avoid alcohol and intoxication around learning and practice, and ideally to keep a more *sāttvic* lifestyle during the journey. If possible, avoiding non-vegetarian food on chanting or practice days is also a good discipline." },
       { question: "Why does it cost more than the regular batch?", answer: "The regular batch runs in Indian time (IST), which is early morning or late night in the US. The USA batch is on US evenings, with at most 8 students, weekly voice-note correction, practice audio at 3 speeds and milestone recitals." },
       ...(r.faqs || []).filter((f) => keepFaq(f.question)),
     ],
