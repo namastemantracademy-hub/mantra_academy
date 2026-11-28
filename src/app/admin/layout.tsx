@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AdminSidebar, AdminTopbar } from "@/components/admin-sidebar";
 import { AppProvider } from "@/context/AppDataContext";
 import { useToast } from "@/hooks/use-toast";
+import "./admin.css";
 
 export default function AdminLayout({
   children,

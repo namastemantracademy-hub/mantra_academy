@@ -52,15 +52,6 @@ export default function AdminCoursesPage() {
         console.error('Failed to load courses', err);
       }
     })();
-    // fetch instructors
-    (async () => {
-      try {
-        const resp = await fetch('/api/instructors');
-        if (resp.ok) setInstructors(await resp.json());
-      } catch (err) {
-        console.error('Failed to load instructors', err);
-      }
-    })();
   }, []);
 
   const [quickBusy, setQuickBusy] = useState<Record<string, boolean>>({});
@@ -126,32 +117,12 @@ export default function AdminCoursesPage() {
       toast({ title: 'Validation', description: 'Price must be >= 0' });
       return;
     }
-    if (!editingCourse.category || editingCourse.category.trim() === '') {
-      toast({ title: 'Validation', description: 'Category is required' });
-      return;
-    }
     if (!editingCourse.description || editingCourse.description.trim() === '') {
       toast({ title: 'Validation', description: 'Short description is required' });
       return;
     }
-    if (!editingCourse.fullDescription || editingCourse.fullDescription.trim() === '') {
-      toast({ title: 'Validation', description: 'Full description is required' });
-      return;
-    }
     if (!editingCourse.image) {
       toast({ title: 'Validation', description: 'Image is required' });
-      return;
-    }
-    if (!editingCourse.level || editingCourse.level.trim() === '') {
-      toast({ title: 'Validation', description: 'Level is required' });
-      return;
-    }
-    if (!editingCourse.language || editingCourse.language.trim() === '') {
-      toast({ title: 'Validation', description: 'Language is required' });
-      return;
-    }
-    if (!editingCourse.startDate) {
-      toast({ title: 'Validation', description: 'Start date is required' });
       return;
     }
 
@@ -166,10 +137,14 @@ export default function AdminCoursesPage() {
           if (!resp.ok) throw new Error('Update failed');
           toast({ title: 'Updated', description: 'Course updated' });
         } else {
-          const slug = (editingCourse as any).title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+          const slug = (editingCourse as any).title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-');
           const newCourse: Course = {
             ...(editingCourse as any),
             slug,
+            category: (editingCourse as any).category || 'Course',
+            fullDescription: (editingCourse as any).fullDescription || (editingCourse as any).description || '',
+            level: (editingCourse as any).level || 'All levels',
+            language: (editingCourse as any).language || 'English',
             rating: 0,
             reviews: 0,
             badges: (editingCourse as any).badges || [],
@@ -395,22 +370,8 @@ export default function AdminCoursesPage() {
                         <Input id="title" name="title" value={editingCourse.title} onChange={handleChange} className="col-span-3" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="featured" className="text-right">Feature on homepage</Label>
-                        <div className="col-span-3 flex items-center">
-                          <Switch id="featured" checked={Boolean((editingCourse as any).featured)} onCheckedChange={(val) => setEditingCourse({ ...(editingCourse as any), featured: val } as any)} />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="category" className="text-right">Category</Label>
-                        <Input id="category" name="category" value={editingCourse.category} onChange={handleChange} className="col-span-3" />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="description" className="text-right">Short Desc</Label>
                         <Textarea id="description" name="description" value={editingCourse.description} onChange={handleChange} className="col-span-3" />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="fullDescription" className="text-right">Full Desc</Label>
-                        <Textarea id="fullDescription" name="fullDescription" value={editingCourse.fullDescription} onChange={handleChange} className="col-span-3 h-32" />
                       </div>
                       <div className="grid grid-cols-4 items-start gap-4">
                         <Label className="text-right pt-2">Image</Label>
@@ -500,15 +461,6 @@ export default function AdminCoursesPage() {
                             </Select>
                           </div>
                           )}
-                          <div className="grid grid-cols-2 items-center gap-2">
-                            <Label htmlFor="instructor" className="text-right">Instructor</Label>
-              <Select name="instructor" value={editingCourse.instructor?.name || ''} onValueChange={(value) => handleSelectChange('instructor', value)}>
-                <SelectTrigger><SelectValue/></SelectTrigger>
-                <SelectContent>
-                  {instructors.map(inst => <SelectItem key={inst._id || inst.name} value={inst.name}>{inst.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-                          </div>
                       </div>
                         <div className="grid grid-cols-2 gap-4">
                            <div className="grid grid-cols-2 items-center gap-2">

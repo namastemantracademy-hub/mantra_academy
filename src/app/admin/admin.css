@@ -1,0 +1,108 @@
+/* Admin v2 — maroon & gold menu (matches the website), light cream work area.
+   Loaded after globals.css, so these rules refine the shared .adm-* styles on every Admin page. */
+
+/* ---------- menu (desktop sidebar + phone sheet) ---------- */
+.adm-side,.adm-sheet{background:linear-gradient(180deg,#2b1512 0%,#1c0a09 100%)!important;border-right:0!important;color:#e9d9bd}
+.adm-side .adm-brand,.adm-sheet .adm-brand{padding:0 6px 18px;border-bottom:1px solid rgba(217,169,78,.25)}
+.adm-om{background:none;border:1.5px solid #d9a94e;border-radius:50%;color:#f2ce84}
+.adm-side .adm-brand b,.adm-sheet .adm-brand b{color:#f6eedf;font-size:21px}
+.adm-side .adm-brand small,.adm-sheet .adm-brand small{color:#d9a94e}
+.adm-gt{color:rgba(226,192,122,.6);font-weight:600;font-size:10.5px;letter-spacing:.16em}
+.adm-side .adm-link,.adm-sheet .adm-link{color:#e9d9bd;font-size:14.5px;padding:10px 12px;border-radius:10px}
+.adm-side .adm-link svg,.adm-sheet .adm-link svg{opacity:.85}
+.adm-side .adm-link:hover,.adm-sheet .adm-link:hover{background:rgba(226,192,122,.09)}
+.adm-side .adm-link.on,.adm-sheet .adm-link.on{background:linear-gradient(135deg,#f2ce84,#d9a94e);color:#2a1206;font-weight:600}
+.adm-side .adm-link.on svg,.adm-sheet .adm-link.on svg{color:#2a1206;opacity:1}
+.adm-side .adm-link.out:hover,.adm-sheet .adm-link.out:hover{background:rgba(179,38,30,.25);color:#ffd9d4}
+.adm-nav-foot{border-top:1px solid rgba(217,169,78,.25)!important}
+.adm-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#b3261e;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+.adm-link.on .adm-badge{background:#2a1206;color:#f2ce84}
+
+/* ---------- phone: top bar + bottom tabs ---------- */
+.adm-top{background:#2b1512;border-bottom:0;color:#f6eedf;padding:0 14px;gap:12px}
+.adm-top .adm-om{width:34px;height:34px;font-size:16px}
+.adm-top-title{margin:0;font:600 22px/1 'Cormorant Garamond',serif;color:#f6eedf}
+.adm-top-site{margin-left:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#f2ce84;border:1px solid rgba(226,192,122,.45)}
+.adm-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid hsl(35 28% 86%);padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(60,20,10,.06)}
+.adm-tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:#8a7262;background:none;border:0;padding:4px 0;text-decoration:none;cursor:pointer}
+.adm-tab .ic{position:relative;display:grid;place-items:center;width:44px;height:28px;border-radius:999px}
+.adm-tab.on{color:#8a2f20}
+.adm-tab.on .ic{background:#f6ead3}
+.adm-tab .adm-badge{position:absolute;top:-4px;right:0;margin:0;min-width:17px;height:17px;font-size:10px;padding:0 4px}
+@media (max-width:767px){.admin-theme .adm-main{padding-bottom:84px}}
+
+/* ---------- page basics ---------- */
+.adm-page{max-width:1240px}
+.adm-h1{font-size:36px;font-weight:600}
+.adm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.adm-head-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:767px){.adm-h1{font-size:30px}.adm-head-btns .adm-btn.sec{display:none}}
+.adm-card{border-color:#eadfcd;border-radius:18px;padding:18px 20px}
+.adm-mt{margin-top:16px}
+.adm-h2{font-size:24px;display:flex;align-items:center;gap:10px}
+.adm-h2row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.adm-h2row .adm-h2{margin:0}
+.adm-count{font:700 12px/1 Inter,sans-serif;background:#faf0d9;color:#8a6318;border-radius:999px;padding:5px 9px}
+
+/* buttons: rounder, gold primary */
+.adm-btn{border-radius:999px;height:42px}
+.adm-btn.pri{background:linear-gradient(135deg,#f2ce84,#d9a94e);color:#2a1206;border-color:#d9a94e}
+.adm-btn.pri:hover{background:linear-gradient(135deg,#f5d695,#cf9d40)}
+.adm-btn.sec{border-color:#eadfcd}
+.adm-btn.dark{background:#2b1512;color:#f2ce84}.adm-btn.dark:hover{background:#1c0a09}
+
+/* stats */
+.adm-stat{border-color:#eadfcd;padding:16px 18px;transition:border-color .15s,transform .15s}
+.adm-stat:hover{border-color:#d9a94e;transform:translateY(-1px)}
+.adm-stat b{font:600 36px/1.1 'Cormorant Garamond',serif;color:#3a1712}
+.adm-stat span.up{color:#2f7a4a;font-weight:600}
+.adm-stat.gold{background:linear-gradient(140deg,#3a1712,#5e1d14)}
+.adm-stat.gold b{color:#fff}.adm-stat.gold small,.adm-stat.gold span{color:#e2c07a}
+
+/* to-do */
+.adm-todo{display:grid;grid-template-columns:10px 1fr auto;column-gap:12px;row-gap:4px;align-items:start}
+.adm-dot{box-shadow:0 0 0 4px #faf0d9}.adm-dot.red{background:#b3261e;box-shadow:0 0 0 4px #fbe4e1}.adm-dot.green{background:#2f7a4a;box-shadow:0 0 0 4px #e2f1e7}
+.adm-todo p{line-height:1.45;font-size:14.5px}
+.adm-todo-go{color:#8a2f20;font-weight:600;font-size:13.5px;white-space:nowrap;text-decoration:none}
+.adm-todo-go:hover{text-decoration:underline}
+@media (max-width:640px){.adm-todo{grid-template-columns:10px 1fr}.adm-todo-go{grid-column:2}}
+.adm-remind{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fff7e6,#fdf0d6);border:1px solid #f0d9a8}
+.adm-remind.warn{background:#fdecea;border-color:#f1c2bc}
+.adm-remind .ic{font-size:20px}
+.adm-remind p{flex:1;margin:0;line-height:1.45;font-size:14px;color:#3d2a20}
+.adm-remind p small{display:block;color:#8a7262;font-size:12.5px;margin-top:2px}
+@media (max-width:640px){.adm-remind{flex-wrap:wrap}.adm-remind .adm-btn{margin-left:32px}}
+
+/* latest payments */
+.adm-prow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #f2e9da}
+.adm-prow:first-of-type{border-top:0}
+.adm-av{width:36px;height:36px;border-radius:50%;background:#f4e7cf;color:#7a2a1d;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.adm-prow .m{flex:1;min-width:0}.adm-prow .m b{display:block;font-weight:600;color:#2a1410}
+.adm-prow .m small{display:block;color:#8a7262;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-prow .amt{font-weight:700;color:#5e1d14;white-space:nowrap}
+
+/* batches at a glance */
+.adm-brow{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.3fr auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid #f2e9da}
+.adm-brow.head{border-top:0;padding:4px 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a7262;font-weight:600}
+.adm-brow .n b{display:block;font-weight:600;color:#2a1410}.adm-brow .n small{color:#8a7262;font-size:12.5px}
+.adm-date{display:inline-flex;align-items:center;border:1px dashed #d9c7a6;border-radius:10px;padding:5px 10px;font-weight:600;font-size:13px;color:#3a1712;text-decoration:none;white-space:nowrap}
+.adm-date.miss{border-color:#b3261e;color:#b3261e}
+.adm-pill.usa{background:#e8eefb;color:#2c4a8a}
+.adm-link-sm{color:#8a2f20;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none}
+.adm-link-sm:hover{text-decoration:underline}
+@media (max-width:760px){
+  .adm-brow.head{display:none}
+  .adm-brow{grid-template-columns:1fr auto;row-gap:8px}
+  .adm-brow>:nth-child(5){grid-column:2;grid-row:1;align-self:start}
+  .adm-brow>:nth-child(2),.adm-brow>:nth-child(3),.adm-brow>:nth-child(4){grid-column:1}
+}
+
+/* quick actions */
+.adm-qbtn{border-color:#eadfcd;background:#fffdf8}
+
+/* phone-only bars; never on laptop */
+@media (min-width:768px){.adm-tabs,.adm-top{display:none!important}}
+/* keep cards inside the screen on phones */
+.adm-grid2>*,.adm-card,.adm-stat{min-width:0}
+.adm-todo p,.adm-brow>*{min-width:0}
+.adm-page{overflow-x:hidden}

@@ -56,12 +56,12 @@ const InstructorSchema = new Schema({
 const CourseSchema = new Schema<ICourse>({
   slug: { type: String, required: true, unique: true },
   title: { type: String, required: true },
-  category: { type: String, required: true },
+  category: { type: String, default: "Course" },
   featured: { type: Boolean, default: false },
   // Keep flexible for legacy string urls or cloudinary metadata
   image: { type: Schema.Types.Mixed, required: true },
   description: { type: String, required: true },
-  fullDescription: { type: String, required: true },
+  fullDescription: { type: String, default: "" },
   price: { type: Number, required: true },
   // "registration" = registration fee that also covers the first month; "full" = total fee
   feeType: { type: String, enum: ["registration", "full"], default: "registration" },
@@ -70,8 +70,8 @@ const CourseSchema = new Schema<ICourse>({
   // total duration in minutes
   duration: Number,
   lectures: Number,
-  level: { type: String, required: true },
-  language: { type: String, required: true },
+  level: { type: String, default: "All levels" },
+  language: { type: String, default: "English" },
   // resources field removed
   instructor: InstructorSchema,
   curriculum: [CurriculumSchema],
@@ -79,7 +79,7 @@ const CourseSchema = new Schema<ICourse>({
   highlights: [{ title: String, description: String }],
   whoCanAttend: [{ title: String, description: String }],
   badges: [{ title: String, subtitle: String, icon: String }],
-  startDate: { type: Date, required: true },
+  startDate: { type: Date },
   studentsCompleted: { type: String, default: "" },
   studentRating: { type: String, default: "" },
   batchInfo: { type: String, default: "" },
