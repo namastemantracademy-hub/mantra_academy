@@ -10,7 +10,8 @@ import { cormorant, inter, tiro } from "../[slug]/fonts";
 const KEY = "rudram-usa";
 const RUDRA = "rudrachamakam-course";
 
-export const dynamic = "force-dynamic";
+// Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const x = getCourseExperience(KEY);

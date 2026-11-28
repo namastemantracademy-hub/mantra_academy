@@ -10,6 +10,8 @@ import { AIChatbot } from "@/components/ai-chatbot";
 import { Toaster } from "@/components/ui/toaster";
 import { usePathname } from "next/navigation";
 import { AppProvider } from "@/context/AppDataContext";
+// Self-hosted fonts for every page (no request to Google Fonts).
+import { cormorant, inter, montserrat } from "./courses/[slug]/fonts";
 
 // export const metadata: Metadata = {
 //   title: "Mantra Academy",
@@ -33,16 +35,12 @@ export default function RootLayout({
 
 
   return (
-    <html lang="en">
+    <html lang="en" className={cn(cormorant.variable, inter.variable, montserrat.variable)}>
       <head>
         {/* Course pages set their own title and description (generateMetadata). */}
         {!isFullBleed && <title>Mantra Academy</title>}
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         {!isFullBleed && <meta name="description" content="Learn the power of mantras and transform your life." />}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased bg-background text-foreground")}>
         <LayoutWrapper>

@@ -7,7 +7,12 @@ import { getCourseExperience, isHiddenCourse } from "@/lib/course-experience";
 import { getPersonalPricing } from "@/services/settingsService";
 
 // Ensure course detail is always rendered dynamically (fresh data)
-export const dynamic = "force-dynamic";
+// Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
+export const revalidate = 300;
+// Build each page on its first visit, then keep it cached.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

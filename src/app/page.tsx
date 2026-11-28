@@ -6,7 +6,8 @@ import { SacredHome } from "@/components/home/sacred-home";
 import { cormorant, inter, tiro } from "./courses/[slug]/fonts";
 
 // Always fetch live data from the DB (no static cache)
-export const dynamic = "force-dynamic";
+// Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Mantra Academy — Vedic Chanting, Pūjā & Sanskrit, Taught Live",

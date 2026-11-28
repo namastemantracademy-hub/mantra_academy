@@ -797,3 +797,21 @@
   .sacred .ut-side .btn{width:100%;justify-content:center}
 }
 .sacred .pnav a.btn{color:#2a1206;text-transform:none;letter-spacing:0;font-size:14px}
+
+/* Hero USA batch card (main Rudra page) */
+.sacred .usa-hero{max-width:520px;display:flex;align-items:center;gap:16px;margin-top:16px;padding:14px 18px;border:1px solid rgba(226,192,122,.55);border-radius:14px;background:linear-gradient(135deg,rgba(226,192,122,.14),rgba(226,192,122,.04));text-decoration:none;color:var(--soft);transition:border-color .2s,background .2s}
+.sacred .usa-hero:hover{border-color:var(--gold-soft);background:linear-gradient(135deg,rgba(226,192,122,.22),rgba(226,192,122,.07))}
+.sacred .usa-hero .uh-tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2a1206;background:var(--gold-soft);padding:6px 10px;border-radius:999px}
+.sacred .usa-hero .uh-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sacred .usa-hero .uh-body b{color:#F6EEDF;font-weight:600;font-size:16px}
+.sacred .usa-hero .uh-body small{font-size:13px;color:var(--soft)}
+.sacred .usa-hero .uh-go{flex:none;text-align:right;color:var(--gold-soft);font-family:var(--font-cormorant),serif;font-size:26px;font-weight:600;line-height:1}
+.sacred .usa-hero .uh-go i{font-style:normal;font-family:var(--font-inter),sans-serif;font-size:12px;color:var(--soft)}
+.sacred .usa-hero .uh-go em{display:block;font-style:normal;font-family:var(--font-inter),sans-serif;font-size:13px;font-weight:600;margin-top:6px}
+@media (max-width:560px){
+  .sacred .usa-hero{flex-wrap:wrap;gap:10px}
+  .sacred .usa-hero .uh-body{flex-basis:100%;order:2}
+  .sacred .usa-hero .uh-go{order:3;text-align:left;display:flex;align-items:baseline;gap:6px;width:100%}
+  .sacred .usa-hero .uh-go em{margin:0 0 0 auto}
+}
+.sacred .usa-hero.first{margin:0 0 16px}

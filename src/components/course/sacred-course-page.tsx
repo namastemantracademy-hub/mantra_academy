@@ -203,7 +203,17 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
             )}
             <h1>{title}</h1>
             {subtitle ? <div className="sub">{subtitle}</div> : <div />}
-            <p className="lead"><Emph text={lead} /></p>
+            {!(usa && !usaPage) && <p className="lead"><Emph text={lead} /></p>}
+            {usa && !usaPage && inUS && (
+              <a className="usa-hero first" href={usa.page}>
+                <span className="uh-tag">In the USA?</span>
+                <span className="uh-body">
+                  <b>USA evening batch · max 8</b>
+                  <small>Tue &amp; Thu · 8:30 PM ET · from 5 Jan 2027</small>
+                </span>
+                <span className="uh-go">{usa.price}<i>{usa.per}</i><em>See batch →</em></span>
+              </a>
+            )}
             {usaPage && usa ? (
               <div className="batch">
                 <div className="bhead"><span className="blabel">USA batch</span><span className="bpill">{usa.tag} · max 8</span></div>
@@ -225,8 +235,17 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
                 <button type="button" className="btn" onClick={enroll}>{cta} →</button>
               </div>
               {offerPersonal && <a className="one2one" href="#pricing">Prefer one-to-one classes? <b>See personal classes ↓</b></a>}
-              {usa && <a className="one2one" href={usa.page}>In the USA? <b>See the evening US batch →</b></a>}
             </div>
+            )}
+            {usa && !usaPage && !inUS && (
+              <a className="usa-hero" href={usa.page}>
+                <span className="uh-tag">In the USA?</span>
+                <span className="uh-body">
+                  <b>USA evening batch · max 8</b>
+                  <small>Tue &amp; Thu · 8:30 PM ET · from 5 Jan 2027</small>
+                </span>
+                <span className="uh-go">{usa.price}<i>{usa.per}</i><em>See batch →</em></span>
+              </a>
             )}
             <div className="assure">{usaPage ? <><span>Max 8 students</span><span>Recordings of every class</span><span>Refund within 7 days</span></> : <><span>Refund within 7 days</span><span>Recordings of every class</span><span>Secure payment</span></>}</div>
             <div className="world"><b>220+ students</b> in <b>12 countries</b> · India · USA · UAE · Germany</div>

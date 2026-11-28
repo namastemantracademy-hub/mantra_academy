@@ -1,3 +1,4 @@
+import { refreshSite } from "@/lib/refresh-site";
 import connectToDatabase from "../lib/mongodb";
 import { Course } from "../models/course";
 import { isHiddenCourse } from "../lib/course-experience";
@@ -33,7 +34,7 @@ export async function getCourseBySlug(slug: string) {
   return courseDoc;
 }
 
-export async function createOrUpdateCourse(data: any) {
+async function createOrUpdateCourseImpl(data: any) {
   await connectToDatabase();
   if (!data.slug) throw new Error("Course must have a slug");
   // Debug: log incoming data summary
@@ -84,7 +85,20 @@ export async function createOrUpdateCourse(data: any) {
   }
 }
 
-export async function deleteCourse(slug: string) {
+async function deleteCourseImpl(slug: string) {
   await connectToDatabase();
   return Course.deleteOne({ slug });
+}
+
+// Refresh the cached public pages after every change.
+export async function createOrUpdateCourse(...args: Parameters<typeof createOrUpdateCourseImpl>) {
+  const result = await createOrUpdateCourseImpl(...args);
+  refreshSite();
+  return result;
+}
+
+export async function deleteCourse(...args: Parameters<typeof deleteCourseImpl>) {
+  const result = await deleteCourseImpl(...args);
+  refreshSite();
+  return result;
 }

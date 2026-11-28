@@ -1,3 +1,4 @@
+import { refreshSite } from "@/lib/refresh-site";
 import connectToDatabase from "../lib/mongodb";
 import { Instructor } from "../models/instructor";
 
@@ -11,7 +12,7 @@ export async function getInstructorById(id: string) {
   return Instructor.findById(id).lean();
 }
 
-export async function createOrUpdateInstructor(data: any) {
+async function createOrUpdateInstructorImpl(data: any) {
   await connectToDatabase();
   if (data._id) {
     return Instructor.updateOne({ _id: data._id }, { $set: data });
@@ -20,7 +21,20 @@ export async function createOrUpdateInstructor(data: any) {
   return Instructor.create(data);
 }
 
-export async function deleteInstructor(id: string) {
+async function deleteInstructorImpl(id: string) {
   await connectToDatabase();
   return Instructor.deleteOne({ _id: id });
+}
+
+// Refresh the cached public pages after every change.
+export async function createOrUpdateInstructor(...args: Parameters<typeof createOrUpdateInstructorImpl>) {
+  const result = await createOrUpdateInstructorImpl(...args);
+  refreshSite();
+  return result;
+}
+
+export async function deleteInstructor(...args: Parameters<typeof deleteInstructorImpl>) {
+  const result = await deleteInstructorImpl(...args);
+  refreshSite();
+  return result;
 }

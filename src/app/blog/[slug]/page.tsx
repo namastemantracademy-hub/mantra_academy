@@ -4,7 +4,12 @@ import { getPostBySlug } from "@/services/blogService";
 import { SacredArticle } from "@/components/home/sacred-article";
 import { cormorant, inter, tiro } from "../../courses/[slug]/fonts";
 
-export const dynamic = "force-dynamic";
+// Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
+export const revalidate = 300;
+// Build each page on its first visit, then keep it cached.
+export async function generateStaticParams() {
+  return [];
+}
 
 type Props = { params: Promise<{ slug: string }> };
 

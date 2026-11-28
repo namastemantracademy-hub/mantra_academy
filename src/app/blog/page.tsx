@@ -4,7 +4,8 @@ import { getLatestVideos, YT_CHANNEL_URL } from "@/lib/youtube";
 import { SacredWisdom } from "@/components/home/sacred-wisdom";
 import { cormorant, inter, tiro } from "../courses/[slug]/fonts";
 
-export const dynamic = "force-dynamic";
+// Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Wisdom — Free Videos & Articles | Mantra Academy",

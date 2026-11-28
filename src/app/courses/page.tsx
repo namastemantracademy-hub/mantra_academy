@@ -4,7 +4,8 @@ import { SacredCoursesList } from "@/components/course/sacred-courses-list";
 import { cormorant, inter, tiro } from "./[slug]/fonts";
 
 // Force dynamic rendering so courses list always reflects DB state
-export const dynamic = "force-dynamic";
+// Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Courses — Vedic Chanting, Pūjā & Sanskrit | Mantra Academy",

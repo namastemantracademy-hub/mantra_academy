@@ -1,3 +1,4 @@
+import { refreshSite } from "@/lib/refresh-site";
 import connectToDatabase from "../lib/mongodb";
 import { BlogPost } from "../models/blog";
 import { blogPosts as staticBlogPosts } from "../lib/blog-data";
@@ -27,14 +28,27 @@ export async function getPostBySlug(slug: string) {
   }
 }
 
-export async function createOrUpdatePost(data: any) {
+async function createOrUpdatePostImpl(data: any) {
   await connectToDatabase();
   if (!data.slug) throw new Error("Blog post must have a slug");
   const doc = await BlogPost.findOneAndUpdate({ slug: data.slug }, { $set: data }, { upsert: true, new: true, setDefaultsOnInsert: true }).lean();
   return doc;
 }
 
-export async function deletePost(slug: string) {
+async function deletePostImpl(slug: string) {
   await connectToDatabase();
   return BlogPost.deleteOne({ slug });
+}
+
+// Refresh the cached public pages after every change.
+export async function createOrUpdatePost(...args: Parameters<typeof createOrUpdatePostImpl>) {
+  const result = await createOrUpdatePostImpl(...args);
+  refreshSite();
+  return result;
+}
+
+export async function deletePost(...args: Parameters<typeof deletePostImpl>) {
+  const result = await deletePostImpl(...args);
+  refreshSite();
+  return result;
 }
