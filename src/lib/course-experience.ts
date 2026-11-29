@@ -283,7 +283,7 @@ export const COURSE_EXPERIENCE: Record<string, CourseExperience> = {
     usaBatch: {
       banner: "New · USA batch: Tue & Thu, 8:30 PM ET, from 5 Jan · Free masterclass 12 Dec →",
       title: "USA batch · Namakam",
-      tag: "Founding batch",
+      tag: "Groups of 8",
       price: "$350",
       per: " / term",
       priceLine: "$650 both terms · $300 for Term 1 if enrolled by 15 Dec",
@@ -291,7 +291,7 @@ export const COURSE_EXPERIENCE: Record<string, CourseExperience> = {
         "Tue & Thu, 8:30–9:30 PM ET (7:30 CT · 5:30 PT)",
         "Starts Tue 5 Jan 2027",
         "6 months in 2 terms",
-        "Max 8 students",
+        "8 students per group",
         "Live on Google Meet, recorded",
       ],
       includes: ["Weekly voice-note correction", "Practice audio at 3 speeds", "Course manual", "Milestone recitals", "Completion letter"],
@@ -301,7 +301,7 @@ export const COURSE_EXPERIENCE: Record<string, CourseExperience> = {
       },
       enrolHref: "https://rzp.io/rzp/rudram-usa",
       page: "/courses/rudram-usa",
-      teaser: ["US evening time · Tue & Thu, 8:30 PM ET", "Max 8 students", "Weekly voice-note correction", "Practice audio at 3 speeds", "Milestone recitals"],
+      teaser: ["US evening time · Tue & Thu, 8:30 PM ET", "Small groups of 8", "Weekly voice-note correction", "Practice audio at 3 speeds", "Milestone recitals"],
       start: "Starts Tue 5 Jan 2027",
       time: "Tue & Thu · 8:30–9:30 PM ET (7:30 CT · 5:30 PT)",
     },
@@ -807,7 +807,7 @@ export const isHiddenCourse = (slug: string) =>
     facts: [
       ["Tue & Thu", "8:30–9:30 PM ET"],
       ["6 months", "2 terms · Namakam"],
-      ["Max 8 students", "founding batch"],
+      ["Groups of 8", "personal attention"],
       ["Voice-note correction", "every week"],
       ["Recordings", "of every class"],
     ],
@@ -818,7 +818,7 @@ export const isHiddenCourse = (slug: string) =>
     },
     faqs: [
       { question: "When are the classes?", answer: "Tuesdays and Thursdays, 8:30–9:30 PM Eastern (7:30 Central · 5:30 Pacific), starting Tuesday 5 January 2027. Every class is recorded." },
-      { question: "What does the USA batch cost?", answer: "$350 per term (two terms), or $650 for both terms. Founding students pay $300 for Term 1 if they enrol by 15 December." },
+      { question: "What does the USA batch cost?", answer: "$350 per term (two terms), or $650 for both terms. Early-bird price: $300 for Term 1 if you enrol by 15 December." },
       { question: "Who may enrol?", answer: "Everyone who has unwavering *śraddhā* towards Śiva. Our paramparā has never turned anyone away because of gender, caste or region — so we welcome every sincere seeker, wherever you live." },
       { question: "Why does it cost more than the regular batch?", answer: "The regular batch runs in Indian time (IST), which is early morning or late night in the US. The USA batch is on US evenings, with at most 8 students, weekly voice-note correction, practice audio at 3 speeds and milestone recitals." },
       ...(r.faqs || []).filter((f) => keepFaq(f.question)),
@@ -838,7 +838,7 @@ export const isHiddenCourse = (slug: string) =>
     finalTitle: "Chant Śrī Rudram on your *US evenings*",
     finalLine: "Start with the free masterclass on Saturday 12 December, 11 AM ET.",
     goDeeper: undefined,
-    share: { title: "Śrī Rudram · USA Evening Batch | Mantra Academy", text: "Learn the Namakam live on Tue & Thu evenings (8:30 PM ET), max 8 students, from 5 Jan 2027. Free masterclass on 12 Dec." },
+    share: { title: "Śrī Rudram · USA Evening Batch | Mantra Academy", text: "Learn the Namakam live on Tue & Thu evenings (8:30 PM ET), small groups of 8, from 5 Jan 2027. Free masterclass on 12 Dec." },
     seo: {
       title: "Learn Sri Rudram in the USA | Live Evening Classes (ET) | Mantra Academy",
       description: "Learn the Namakam of Śrī Rudram live on Tuesday & Thursday evenings, 8:30 PM Eastern, in a group of at most 8 — svara, meaning and weekly correction. Starts 5 January 2027.",

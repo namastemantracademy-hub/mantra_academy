@@ -9,7 +9,7 @@ import { getCourseExperience } from "@/lib/course-experience";
 const DAY = 86400000;
 const RAZORPAY_PAGES = "https://dashboard.razorpay.com/app/paymentpages";
 // USA batch dates (Śrī Rudram).
-const USA_FOUNDING_ENDS = new Date("2026-12-16T00:00:00+05:30").getTime();
+const USA_EARLY_BIRD_ENDS = new Date("2026-12-16T00:00:00+05:30").getTime();
 const USA_STARTS = new Date("2027-01-06T00:00:00+05:30").getTime();
 
 const initials = (name: string) => (name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
@@ -29,9 +29,9 @@ export default function TodayPage() {
   const usaCourse = courses.find((c) => getCourseExperience(c.slug).usaBatch);
   const usa = usaCourse ? getCourseExperience(usaCourse.slug).usaBatch : undefined;
   const t = Date.now();
-  const usaNote = !usa || t > USA_STARTS ? null : t < USA_FOUNDING_ENDS
-    ? { tone: "", text: <><b>USA batch:</b> free masterclass {usa.masterclass.label.replace(/^Join the free masterclass · /, "")}. Founding price $300 ends 15 Dec.</> }
-    : { tone: "warn", text: <><b>USA batch:</b> the founding price has ended — remove the $300 option on your Razorpay page, and ask for it to be removed from the website.</> };
+  const usaNote = !usa || t > USA_STARTS ? null : t < USA_EARLY_BIRD_ENDS
+    ? { tone: "", text: <><b>USA batch:</b> free masterclass {usa.masterclass.label.replace(/^Join the free masterclass · /, "")}. Early-bird price $300 ends 15 Dec.</> }
+    : { tone: "warn", text: <><b>USA batch:</b> the early-bird price has ended — remove the $300 option on your Razorpay page, and ask for it to be removed from the website.</> };
 
   return (
     <div className="adm-page">
@@ -114,7 +114,7 @@ export default function TodayPage() {
                     <div className="n"><b>{courseName(c.slug, c.title)} · USA</b><small>{x.usaBatch.price}{x.usaBatch.per} · Tue &amp; Thu ET</small></div>
                     <div><span className="adm-pill usa">Razorpay page</span></div>
                     <div><span className="adm-date">{x.usaBatch.start.replace(/^Starts (Tue )?/, "")}</span></div>
-                    <div className="adm-muted">max 8 · <a className="adm-link-sm" href={RAZORPAY_PAGES} target="_blank" rel="noopener noreferrer">see Razorpay ↗</a></div>
+                    <div className="adm-muted">groups of 8 · <a className="adm-link-sm" href={RAZORPAY_PAGES} target="_blank" rel="noopener noreferrer">see Razorpay ↗</a></div>
                     <a className="adm-link-sm" href={x.usaBatch.page} target="_blank" rel="noopener noreferrer">Page ↗</a>
                   </div>,
                 );

@@ -208,7 +208,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
               <a className="usa-hero first" href={usa.page}>
                 <span className="uh-tag">In the USA?</span>
                 <span className="uh-body">
-                  <b>USA evening batch · max 8</b>
+                  <b>USA evening batch · groups of 8</b>
                   <small>Tue &amp; Thu · 8:30 PM ET · from 5 Jan 2027</small>
                 </span>
                 <span className="uh-go">{usa.price}<i>{usa.per}</i><em>See batch →</em></span>
@@ -216,7 +216,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
             )}
             {usaPage && usa ? (
               <div className="batch">
-                <div className="bhead"><span className="blabel">USA batch</span><span className="bpill">{usa.tag} · max 8</span></div>
+                <div className="bhead"><span className="blabel">USA batch</span><span className="bpill">{usa.tag}</span></div>
                 <div className="bdate"><Illus name="s-cal" />{usa.start}</div>
                 <div className="binfo">{usa.time}</div>
                 <div className="amt usa-amt">{usa.price}<span className="per">{usa.per}</span><small>{usa.priceLine}</small></div>
@@ -241,13 +241,13 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
               <a className="usa-hero" href={usa.page}>
                 <span className="uh-tag">In the USA?</span>
                 <span className="uh-body">
-                  <b>USA evening batch · max 8</b>
+                  <b>USA evening batch · groups of 8</b>
                   <small>Tue &amp; Thu · 8:30 PM ET · from 5 Jan 2027</small>
                 </span>
                 <span className="uh-go">{usa.price}<i>{usa.per}</i><em>See batch →</em></span>
               </a>
             )}
-            <div className="assure">{usaPage ? <><span>Max 8 students</span><span>Recordings of every class</span><span>Refund within 7 days</span></> : <><span>Refund within 7 days</span><span>Recordings of every class</span><span>Secure payment</span></>}</div>
+            <div className="assure">{usaPage ? <><span>Groups of 8 students</span><span>Recordings of every class</span><span>Refund within 7 days</span></> : <><span>Refund within 7 days</span><span>Recordings of every class</span><span>Secure payment</span></>}</div>
             <div className="world"><b>220+ students</b> in <b>12 countries</b> · India · USA · UAE · Germany</div>
           </div>
           {heroImage && (
@@ -615,7 +615,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
               <a className="btn" href={usa.masterclass.href} {...ext}>Join the free masterclass →</a>
               <a className="btn ghost" href={usaEnrol} {...ext}>Enrol →</a>
             </div>
-            <div className="assure"><span>Max 8 students</span><span>Refund within 7 days</span><span>Secure payment by Razorpay</span></div>
+            <div className="assure"><span>Groups of 8 students</span><span>Refund within 7 days</span><span>Secure payment by Razorpay</span></div>
           </> : <>
           <div className="fdate"><span className="blabel">{batch.label}</span> <b>{batch.date}</b>{course.batchInfo ? <> · {course.batchInfo}</> : null}</div>
           {amount && <div className="amt">{amount}<small>{feeLabel(course.feeType)}</small></div>}
@@ -647,7 +647,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
       <div className="wrap"><div className="final-pad" /></div>
 
       {usaPage && usa ? (
-        <div className="mobilebar"><div className="amt">{usa.price}<small>per term · max 8</small></div><a className="btn" href={usa.masterclass.href} {...ext}>Free masterclass</a></div>
+        <div className="mobilebar"><div className="amt">{usa.price}<small>per term · groups of 8</small></div><a className="btn" href={usa.masterclass.href} {...ext}>Free masterclass</a></div>
       ) : amount && (
         <div className="mobilebar"><div className="amt">{amount}<small>{batch.short}</small></div><button type="button" className="btn" onClick={enroll}>{cta}</button></div>
       )}
