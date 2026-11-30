@@ -6,6 +6,7 @@ import type { Course } from "@/lib/initial-data";
 import { PayEnrollDialog } from "@/components/pay-enroll-dialog";
 import { WaitlistDialog } from "@/components/waitlist-dialog";
 import { getCourseExperience, TEACHERS } from "@/lib/course-experience";
+import { resolveContent } from "@/lib/course-content";
 import { Illus, IllustrationSprite } from "@/components/course/illustrations";
 import { CourseCard } from "@/components/course/course-card";
 import "@/components/course/sacred-course.css";
@@ -103,11 +104,11 @@ export function SacredHome({ courses, announcements, testimonies }: { courses: C
       <IllustrationSprite />
       {payFor && (
         <PayEnrollDialog open onOpenChange={(o) => !o && setPayFor(null)} slug={payFor.slug}
-          title={getCourseExperience(payFor.slug).displayTitle || payFor.title} price={payFor.price} feeType={payFor.feeType} />
+          title={resolveContent(payFor as any, getCourseExperience(payFor.slug)).title} price={payFor.price} feeType={payFor.feeType} />
       )}
       {waitFor && (
         <WaitlistDialog open onOpenChange={(o) => !o && setWaitFor(null)} slug={waitFor.slug}
-          title={getCourseExperience(waitFor.slug).displayTitle || waitFor.title} />
+          title={resolveContent(waitFor as any, getCourseExperience(waitFor.slug)).title} />
       )}
 
       {/* HERO */}

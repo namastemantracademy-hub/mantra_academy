@@ -5,6 +5,7 @@ import type { Course } from "@/lib/initial-data";
 import { feeShortLabel, formatRupees } from "@/lib/fees";
 import { batchStatus } from "@/lib/batch";
 import { getCourseExperience } from "@/lib/course-experience";
+import { resolveContent } from "@/lib/course-content";
 import { Illus } from "./illustrations";
 import { smallCloudinary } from "@/lib/cloudinary-image";
 
@@ -17,7 +18,8 @@ function imageUrl(img: any): string {
 /** One course card (used on the courses list and the home page). Needs IllustrationSprite on the page. */
 export function CourseCard({ c, onPay, onWait }: { c: Course; onPay: (c: Course) => void; onWait: (c: Course) => void }) {
   const x = getCourseExperience(c.slug);
-  const title = x.displayTitle || c.title;
+  const text = resolveContent(c as any, x);
+  const title = text.title;
   const wait = c.registrationsOpen === false;
   const b = wait ? { short: "Opening soon" } : batchStatus(c.startDate);
   // The card shows the cover photo set in Admin; the built-in hero photo is only a fallback.
@@ -41,8 +43,8 @@ export function CourseCard({ c, onPay, onWait }: { c: Course; onPay: (c: Course)
       <div className="cc-body">
         <div className="cc-badges">{badges.map((t) => <span key={t}>{t}</span>)}</div>
         <h3><Link href={href}>{title}</Link></h3>
-        {x.subtitle && <div className="cc-sub">{x.subtitle}</div>}
-        <p className="cc-line">{x.cardLine || c.description}</p>
+        {text.subtitle && <div className="cc-sub">{text.subtitle}</div>}
+        <p className="cc-line">{text.cardLine}</p>
         <div className="cc-meta">
           <span><Illus name="s-cal" />{b.short}</span>
           {c.language && <span><Illus name="s-lang" />{c.language.split(/[\\/,]/)[0].trim()}</span>}

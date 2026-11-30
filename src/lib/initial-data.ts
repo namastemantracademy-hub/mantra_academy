@@ -72,6 +72,8 @@ export type Course = {
   registrationsOpen?: boolean;
   priceUSD?: number;
   personalClasses?: boolean;
+  /** Course-page text saved from the Admin editor (see lib/course-content.ts). */
+  page?: import("@/lib/course-content").CoursePageText | null;
 };
 
 export const instructors: Record<string, { name: string; title: string; image: string }> = {};

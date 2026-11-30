@@ -17,20 +17,20 @@ export function formatRupees(price?: number | null): string {
 
 export function feeLabel(feeType: unknown): string {
   return normalizeFeeType(feeType) === "full"
-    ? "Total workshop fee"
+    ? "Complete workshop fee"
     : "Registration fee, includes your first month";
 }
 
 export function feeShortLabel(feeType: unknown): string {
-  return normalizeFeeType(feeType) === "full" ? "Total fee" : "Registration + 1st month";
+  return normalizeFeeType(feeType) === "full" ? "Complete fee" : "Registration + 1st month";
 }
 
 export function feeNote(feeType: unknown): string {
   return normalizeFeeType(feeType) === "full"
-    ? "This is the total workshop fee. Nothing more to pay."
+    ? "This is the complete workshop fee — nothing more to pay."
     : "This is your registration fee and also counts as your first month's fee. Fees from the second month are collected separately. We'll share the details after you join.";
 }
 
 export function feeReceiptSuffix(feeType: unknown): string {
-  return normalizeFeeType(feeType) === "full" ? "(total workshop fee)" : "(registration + first month)";
+  return normalizeFeeType(feeType) === "full" ? "(complete workshop fee)" : "(registration + first month)";
 }

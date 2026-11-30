@@ -8,7 +8,8 @@ import { PersonalRequestDialog } from "@/components/personal-request-dialog";
 import { DEFAULT_PERSONAL_PRICING, personalDetails, type PersonalPricing } from "@/lib/personal-pricing";
 import { feeLabel, feeNote, formatRupees, normalizeFeeType } from "@/lib/fees";
 import { renderMarkdownToHtml } from "@/lib/markdown";
-import { DEFAULT_FACTS, TEACHERS, getCourseExperience, type JourneyStep } from "@/lib/course-experience";
+import { TEACHERS, getCourseExperience, type JourneyStep } from "@/lib/course-experience";
+import { resolveContent } from "@/lib/course-content";
 import { Illus, IllustrationSprite, type IllusName } from "./illustrations";
 import { batchStatus } from "@/lib/batch";
 import { SampleVerse, Pancayatana, VedaStory, ManualPreview } from "./veda-extras";
@@ -57,7 +58,6 @@ function Mandala() {
   );
 }
 
-const DEFAULT_GROUP_INCLUDES = ["Live classes on Google Meet", "Fixed batch timing, small group", "Every class recorded", "WhatsApp group support"];
 
 export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PRICING, experienceKey }: { course: Course & { _id?: string }; personalPricing?: PersonalPricing; experienceKey?: string }) {
   const [enrollOpen, setEnrollOpen] = useState(false);
@@ -80,13 +80,14 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
   const usaPage = Boolean(x.usaPage && usa);
   const usaEnrol = usa ? usa.enrolHref || USA_ENROL_FALLBACK : "";
   const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
-  const title = x.displayTitle || course.title;
-  const full = normalizeFeeType(course.feeType) === "full";
+  // Text saved in Admin wins; the USA batch page keeps its own built-in text.
+  const content = resolveContent(course as any, x, !experienceKey);
+  const title = content.title;
   const price = typeof course.price === "number" ? course.price : undefined;
 
   // ---- content, with database fallbacks ----
-  const subtitle = x.subtitle;
-  const lead = x.lead || course.description || "";
+  const subtitle = content.subtitle;
+  const lead = content.lead;
   // The top photo is the cover set in Admin; the built-in photo is only a fallback.
   const adminImage = imageUrl(course.image);
   const heroImage = adminImage ? smallCloudinary(adminImage, 1000) : x.heroImage;
@@ -98,18 +99,8 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
   const completed = course.studentsCompleted?.trim() || x.stats?.completed;
   const rating = course.studentRating?.trim() || x.stats?.rating;
 
-  const facts: [string, string][] =
-    x.facts ||
-    ([
-      course.lectures ? [`${course.lectures} live classes`, "on Google Meet"] : DEFAULT_FACTS[0],
-      course.language ? [course.language.split(/[\\/,]/)[0].trim(), course.level || "All levels"] : null,
-      DEFAULT_FACTS[1],
-      price !== undefined ? [formatRupees(price), full ? "total fee" : "registration + 1st month"] : null,
-    ].filter(Boolean) as [string, string][]);
-
-  const forYou =
-    x.forYou ||
-    (course.whoCanAttend || []).map((w) => (w.description ? `${w.title} — ${plain(w.description)}` : w.title)).slice(0, 6);
+  const facts = content.facts;
+  const forYou = content.forYou;
 
   const journey: JourneyStep[] =
     x.journey ||
@@ -122,7 +113,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
 
   const teachers = (x.teachers || ["karthik", "jyothi"]).map((id) => TEACHERS[id]);
   const testimonials = x.testimonials || [];
-  const faqs = x.faqs || course.faqs || [];
+  const faqs = content.faqs;
   const support = x.support || DEFAULT_SUPPORT;
   const navItems = ([
     x.about ? ["about", "About"] : null,
@@ -491,7 +482,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
       )}
 
       {/* PRICING */}
-      {!usaPage && amount && (x.includes || offerPersonal) && (
+      {!usaPage && amount && (content.showIncludes || offerPersonal) && (
         <section id="pricing"><div className="wrap center">
           <div className="eyebrow" data-rv>{offerPersonal ? "Choose how you learn" : "Fees"}</div>
           <h2 className="h" data-rv>Begin your <em>{x.journeyTitle || title}</em> sādhana</h2>
@@ -501,7 +492,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
             <div className="price-card" data-rv>
               {offerPersonal && <div className="pc-kind"><Illus name="s-live" /><div><b>Group class</b><small>{x.groupNote || "Learn live with a small batch"}</small></div></div>}
               <div className="pc-head"><div className="amt">{groupMain}<small>{groupAlt ? `${groupAlt} · ` : ""}{feeLabel(course.feeType)}</small></div><div className="pc-date"><span className="blabel">{batch.label}</span><b>{batch.date}</b>{course.batchInfo && <small>{course.batchInfo}</small>}</div></div>
-              <ul>{(x.includes || DEFAULT_GROUP_INCLUDES).map((t) => <li key={t}>{t}</li>)}</ul>
+              <ul>{content.includes.map((t) => <li key={t}>{t}</li>)}</ul>
               <button type="button" className="btn wide" onClick={enroll}>{cta} →</button>
               <p className="fee-note">{feeNote(course.feeType)}{abroad && !waitlist ? " Payment is charged in Indian rupees; your bank converts it. Trouble paying from abroad? WhatsApp us on +91 91087 87550." : ""}</p>
               {!offerPersonal && <div className="assure"><span>Refund within 7 days or before your 2nd class</span><span>Secure payment by Razorpay</span></div>}
@@ -592,12 +583,6 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
                 <div className="ans" dangerouslySetInnerHTML={{ __html: renderMarkdownToHtml(f.answer || "") }} />
               </details>
             ))}
-            {!x.faqs && (
-              <details data-rv>
-                <summary>Can I get a refund?</summary>
-                <div className="ans"><p>Yes — within 7 days of payment or before your second class, minus the small payment-gateway charge. <a href="/refund-policy" style={{ color: "var(--gold-soft)" }}>Read the refund policy</a>.</p></div>
-              </details>
-            )}
           </div>
         </div></section>
       )}

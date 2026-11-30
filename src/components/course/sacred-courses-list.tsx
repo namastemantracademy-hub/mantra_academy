@@ -6,6 +6,7 @@ import type { Course } from "@/lib/initial-data";
 import { PayEnrollDialog } from "@/components/pay-enroll-dialog";
 import { WaitlistDialog } from "@/components/waitlist-dialog";
 import { getCourseExperience } from "@/lib/course-experience";
+import { resolveContent } from "@/lib/course-content";
 import { Illus, IllustrationSprite } from "./illustrations";
 import { CourseCard } from "./course-card";
 import "./sacred-course.css";
@@ -78,11 +79,11 @@ export function SacredCoursesList({ courses }: { courses: Course[] }) {
       <IllustrationSprite />
       {payFor && (
         <PayEnrollDialog open={!!payFor} onOpenChange={(o) => !o && setPayFor(null)} slug={payFor.slug}
-          title={getCourseExperience(payFor.slug).displayTitle || payFor.title} price={payFor.price} feeType={payFor.feeType} />
+          title={resolveContent(payFor as any, getCourseExperience(payFor.slug)).title} price={payFor.price} feeType={payFor.feeType} />
       )}
       {waitFor && (
         <WaitlistDialog open={!!waitFor} onOpenChange={(o) => !o && setWaitFor(null)} slug={waitFor.slug}
-          title={getCourseExperience(waitFor.slug).displayTitle || waitFor.title} />
+          title={resolveContent(waitFor as any, getCourseExperience(waitFor.slug)).title} />
       )}
 
       {/* HERO */}

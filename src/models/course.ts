@@ -34,6 +34,8 @@ export interface ICourse extends Document {
   registrationsOpen?: boolean;
   priceUSD?: number;
   personalClasses?: boolean;
+  // course-page text saved from the Admin editor (lib/course-content.ts)
+  page?: any;
 }
 
 const LessonSchema = new Schema({
@@ -86,7 +88,8 @@ const CourseSchema = new Schema<ICourse>({
   registrationsOpen: { type: Boolean, default: true },
   priceUSD: { type: Number },
   personalClasses: { type: Boolean },
-}, { timestamps: true });
+  page: { type: Schema.Types.Mixed },
+}, { timestamps: true, minimize: false });
 
 // Replace cached model if it used the old image:String path
 if (mongoose.models.Course) {
