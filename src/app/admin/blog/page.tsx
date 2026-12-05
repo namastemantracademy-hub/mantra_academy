@@ -188,8 +188,29 @@ export default function AdminBlogPage() {
     const before = ta.value.substring(0, start);
     const pre = before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '';
     const text = pre + block + '\n\n';
-    setEditingPost({ ...editingPost, content: before + text + ta.value.substring(ta.selectionEnd) });
+    const content = before + text + ta.value.substring(ta.selectionEnd);
+    // Use the latest post (an upload may finish after other edits).
+    setEditingPost((prev: any) => (prev ? { ...prev, content } : prev));
     requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(start + text.length, start + text.length); });
+  };
+
+  // Drag a photo onto the text box, or paste one: upload it like the Picture button, never paste the file's address.
+  const pictureFiles = (dt: DataTransfer | null) => Array.from(dt?.files || []).filter((f) => f.type.startsWith('image/'));
+  const addPictures = async (files: File[]) => { for (const f of files) await insertPicture(f); };
+  const onContentDrop = (e: React.DragEvent<HTMLTextAreaElement>) => {
+    const files = pictureFiles(e.dataTransfer);
+    if (!files.length) {
+      if (e.dataTransfer?.files?.length) { e.preventDefault(); toast({ variant: 'destructive', title: 'Only pictures can be added', description: 'Please drop a JPG, PNG or WebP file.' }); }
+      return;
+    }
+    e.preventDefault();
+    addPictures(files);
+  };
+  const onContentPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = pictureFiles(e.clipboardData);
+    if (!files.length) return;
+    e.preventDefault();
+    addPictures(files);
   };
 
   const insertLink = () => {
@@ -379,7 +400,8 @@ export default function AdminBlogPage() {
                                         <Button size="sm" variant="ghost" onClick={() => insertHR()}>HR</Button>
                                         <Button size="sm" variant="ghost" onClick={() => setPreviewVisible(v => !v)}>{previewVisible ? 'Edit' : 'Preview'}</Button>
                                       </div>
-                      <Textarea id="content" name="content" ref={contentRef as any} value={editingPost.content} onChange={handleChange} className="h-48" />
+                      <Textarea id="content" name="content" ref={contentRef as any} value={editingPost.content} onChange={handleChange} onDrop={onContentDrop} onPaste={onContentPaste} onDragOver={(e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); }} className="h-48" />
+                      <small className="text-xs text-muted-foreground">Tip: click where the picture should go, then drag a photo onto this box, paste it, or press Picture.</small>
                       {previewVisible && (
                         <div className="sacred mt-3 rounded-2xl p-5" style={{ maxHeight: 520, overflow: 'auto' }}><div className="prosa aprosa" dangerouslySetInnerHTML={{ __html: renderArticle(editingPost.content || '').html }} /></div>
                       )}
