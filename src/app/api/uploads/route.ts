@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function POST(req: Request) {
+  // Only signed-in Admin may upload pictures.
+  if (!isAdminRequest(req)) return NextResponse.json({ error: "Please sign in to Admin again." }, { status: 401 });
   try {
     const body = await req.json();
     const { dataUrl } = body as { dataUrl?: string };

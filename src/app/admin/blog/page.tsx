@@ -173,9 +173,10 @@ export default function AdminBlogPage() {
       const j: any = await m.uploadFileToCloudinary(file, { onProgress: (p: number) => setPictureBusy(Math.max(1, p)) });
       const url = String(j.secure_url || j.url || '').replace('/upload/', '/upload/f_auto,q_auto,w_1600,c_limit/');
       insertBlock(`![Write a caption here](${url})`);
-      toast({ title: 'Picture added', description: 'Change “Write a caption here” to your caption.' });
-    } catch {
-      toast({ title: 'Picture not uploaded', description: 'Please try again with a JPG or PNG.' });
+      setPreviewVisible(true);
+      toast({ title: 'Picture added', description: 'Change “Write a caption here” to your caption. The preview below shows it.' });
+    } catch (err: any) {
+      toast({ variant: 'destructive', title: 'Picture not uploaded', description: err?.message || 'Please try again with a JPG or PNG.' });
     } finally { setPictureBusy(0); }
   };
 

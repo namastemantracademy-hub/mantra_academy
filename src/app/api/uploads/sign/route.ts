@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/admin-auth";
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Only signed-in Admin may upload pictures.
+  if (!isAdminRequest(req)) return NextResponse.json({ error: "Please sign in to Admin again." }, { status: 401 });
   try {
     const cloudinary = (await import("cloudinary")).v2;
     // ensure cloudinary is configured via CLOUDINARY_URL env
@@ -13,9 +16,12 @@ export async function GET() {
 
     const timestamp = Math.floor(Date.now() / 1000);
     // Use Cloudinary utils to create a signature
-    const signature = (cloudinary as any).utils.api_sign_request({ timestamp }, apiSecret);
+    // Every extra field sent to Cloudinary (here: folder) must be part of the signature.
+    const asked = new URL(req.url).searchParams.get("folder") || "";
+    const folder = /^[a-z0-9_\-/]{1,60}$/i.test(asked) ? asked : "mantra_images";
+    const signature = (cloudinary as any).utils.api_sign_request({ folder, timestamp }, apiSecret);
 
-    return NextResponse.json({ signature, timestamp, apiKey, cloudName });
+    return NextResponse.json({ signature, timestamp, apiKey, cloudName, folder });
   } catch (err) {
     console.error('Sign error', err);
     return NextResponse.json({ error: 'Could not create signature' }, { status: 500 });
