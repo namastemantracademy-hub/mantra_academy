@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPostBySlug } from "@/services/blogService";
+import { getAllPosts, getPostBySlug } from "@/services/blogService";
+import { getCourseBySlug } from "@/services/courseService";
+import { isHiddenCourse } from "@/lib/course-experience";
+import { renderArticle, readMinutes } from "@/lib/article-markdown";
 import { SacredArticle } from "@/components/home/sacred-article";
 import { cormorant, inter, tiro } from "../../courses/[slug]/fonts";
 
@@ -17,17 +20,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post: any = await getPostBySlug(slug);
   if (!post) return { title: "Article not found | Mantra Academy" };
-  return { title: `${post.title} | Mantra Academy`, description: post.excerpt || undefined };
+  const title = String(post.title || "").replace(/\*/g, "");
+  return { title: `${title} | Mantra Academy`, description: post.excerpt || undefined };
 }
+
+const when = (p: any) => new Date(p.date || p.createdAt || 0).getTime() || 0;
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const postDoc = await getPostBySlug(slug);
+  const postDoc: any = await getPostBySlug(slug);
   if (!postDoc) notFound();
   const post = JSON.parse(JSON.stringify(postDoc));
+
+  const courseSlug = typeof post.course === "string" ? post.course.trim() : "";
+  const [courseDoc, all] = await Promise.all([
+    courseSlug && !isHiddenCourse(courseSlug) ? getCourseBySlug(courseSlug).catch(() => null) : Promise.resolve(null),
+    getAllPosts().catch(() => []),
+  ]);
+  const course = courseDoc ? JSON.parse(JSON.stringify(courseDoc)) : null;
+
+  // Continue reading: posts about the same course first, then the newest.
+  const others = (JSON.parse(JSON.stringify(all || [])) as any[]).filter((p) => p.slug !== slug);
+  others.sort((a, b) => Number(Boolean(courseSlug) && b.course === courseSlug) - Number(Boolean(courseSlug) && a.course === courseSlug) || when(b) - when(a));
+  const related = others.slice(0, 2).map(({ slug, title, excerpt, author, date, createdAt, image }) => ({ slug, title, excerpt, author, date, createdAt, image }));
+
+  const { html, words } = renderArticle(post.content || "");
   return (
     <div className={`${cormorant.variable} ${inter.variable} ${tiro.variable}`}>
-      <SacredArticle post={post} />
+      <SacredArticle post={{ ...post, content: undefined }} html={html} minutes={readMinutes(words)} course={course} related={related} />
     </div>
   );
 }

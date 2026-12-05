@@ -11,8 +11,9 @@ export type PostCard = { slug: string; title: string; excerpt?: string; author?:
 
 export function imageUrl(image: any): string | undefined {
   if (!image) return undefined;
-  if (typeof image === "string") return image;
-  return image.secure_url || image.secureUrl || image.url || image.src || image.image?.secure_url || undefined;
+  const url: string | undefined = typeof image === "string" ? image : image.secure_url || image.secureUrl || image.url || image.src || image.image?.secure_url || undefined;
+  // The Admin's grey "800 × 600" placeholder is not a real photo.
+  return url && !/placehold\.co/i.test(url) ? url : undefined;
 }
 
 export function niceDate(d?: string) {

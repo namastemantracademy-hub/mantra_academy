@@ -9,6 +9,8 @@ export interface IBlogPost extends Document {
   content?: string;
   // support either legacy string or object with cloudinary metadata
   image?: string | any;
+  // slug of the course shown at the end of the article
+  course?: string;
 }
 
 const BlogSchema = new Schema<IBlogPost>({
@@ -19,6 +21,7 @@ const BlogSchema = new Schema<IBlogPost>({
   excerpt: String,
   content: String,
   image: Schema.Types.Mixed,
+  course: { type: String, default: "" },
 }, { timestamps: true });
 
 // If a previous model with a different image type exists in mongoose cache, replace it

@@ -3,7 +3,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import { BlogPost } from "@/context/AppDataContext";
-import { renderMarkdownToHtml } from "@/lib/markdown";
+import { renderArticle } from "@/lib/article-markdown";
+import { courseName } from "@/lib/admin-data";
+import "@/components/course/sacred-course.css";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -35,6 +37,11 @@ export default function AdminBlogPage() {
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
+
+  const [courseList, setCourseList] = useState<{ slug: string; title: string }[]>([]);
+  useEffect(() => {
+    fetch('/api/courses').then((r) => (r.ok ? r.json() : [])).then((list: any[]) => setCourseList(list.map((c) => ({ slug: c.slug, title: courseName(c.slug, c.title) })))).catch(() => {});
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -107,7 +114,7 @@ export default function AdminBlogPage() {
           }
           toast({ title: 'Updated', description: 'Post updated' });
         } else {
-          const newPost = { ...(editingPost as any), slug: (editingPost as any).title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') };
+          const newPost = { ...(editingPost as any), slug: (editingPost as any).title.replace(/\*/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '') };
           const resp = await fetch('/api/blogs', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPost) });
           if (!resp.ok) {
             const text = await resp.text();
@@ -154,6 +161,18 @@ export default function AdminBlogPage() {
       ta.focus();
       ta.setSelectionRange(pos, pos);
     });
+  };
+
+  // Insert a ready-made block on its own lines at the cursor.
+  const insertBlock = (block: string) => {
+    if (!contentRef.current || !editingPost) return;
+    const ta = contentRef.current;
+    const start = ta.selectionStart;
+    const before = ta.value.substring(0, start);
+    const pre = before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '';
+    const text = pre + block + '\n\n';
+    setEditingPost({ ...editingPost, content: before + text + ta.value.substring(ta.selectionEnd) });
+    requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(start + text.length, start + text.length); });
   };
 
   const insertLink = () => {
@@ -317,6 +336,13 @@ export default function AdminBlogPage() {
                     <Label htmlFor="excerpt" className="text-right">Excerpt</Label>
                     <Textarea id="excerpt" name="excerpt" value={editingPost.excerpt} onChange={handleChange} className="col-span-3" />
                 </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="course" className="text-right">Course card at the end</Label>
+                    <select id="course" name="course" value={(editingPost as any).course || ''} onChange={(e) => setEditingPost({ ...(editingPost as any), course: e.target.value })} className="col-span-3 h-10 rounded-md border border-input bg-background px-3 text-sm">
+                      <option value="">None — show “Explore courses”</option>
+                      {courseList.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+                    </select>
+                </div>
                 <div className="grid grid-cols-4 items-start gap-4">
                     <Label htmlFor="content" className="text-right">Content</Label>
                     <div className="col-span-3">
@@ -328,13 +354,16 @@ export default function AdminBlogPage() {
                                         <Button size="sm" variant="ghost" onClick={() => insertUnorderedList()}>UL</Button>
                                         <Button size="sm" variant="ghost" onClick={() => insertOrderedList()}>OL</Button>
                                         <Button size="sm" variant="ghost" onClick={() => insertBlockquote()}>Quote</Button>
-                                        <Button size="sm" variant="ghost" onClick={() => insertCodeBlock()}>Code</Button>
+                                        <Button size="sm" variant="ghost" title="Verse card" onClick={() => insertBlock('::: verse\nदेवनागरी पङ्क्तिः ।\ntransliteration line\nMeaning in English.\n— Source (optional)\n:::')}>Verse</Button>
+                                        <Button size="sm" variant="ghost" title="Gold pull-quote" onClick={() => insertBlock('::: quote\nA line worth remembering.\n— Name (optional)\n:::')}>Pull-quote</Button>
+                                        <Button size="sm" variant="ghost" title="Three-column summary" onClick={() => insertBlock('::: glance\nPractice: …\nSource: …\nFruit: …\n:::')}>Glance</Button>
+                                        <Button size="sm" variant="ghost" title="Picture with caption" onClick={() => insertBlock('![Caption under the picture](https://…)')}>Picture</Button>
                                         <Button size="sm" variant="ghost" onClick={() => insertHR()}>HR</Button>
                                         <Button size="sm" variant="ghost" onClick={() => setPreviewVisible(v => !v)}>{previewVisible ? 'Edit' : 'Preview'}</Button>
                                       </div>
                       <Textarea id="content" name="content" ref={contentRef as any} value={editingPost.content} onChange={handleChange} className="h-48" />
                       {previewVisible && (
-                        <div className="mt-3 prose max-w-none p-4 rounded bg-muted/5 border border-border" dangerouslySetInnerHTML={{ __html: renderMarkdownToHtml(editingPost.content || '') }} />
+                        <div className="sacred mt-3 rounded-2xl p-5" style={{ maxHeight: 520, overflow: 'auto' }}><div className="prosa aprosa" dangerouslySetInnerHTML={{ __html: renderArticle(editingPost.content || '').html }} /></div>
                       )}
                     </div>
                 </div>
