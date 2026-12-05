@@ -158,7 +158,9 @@ export function renderArticle(md: string): { html: string; headings: ArticleHead
     if (img) {
       flush();
       const cap = img[1].trim();
-      out.push(`<figure class="afig"><img src="${safeUrl(img[2])}" alt="${esc(cap)}" loading="lazy"/>${cap ? `<figcaption>${inline(cap)}</figcaption>` : ""}</figure>`);
+      const src = esc(safeUrl(img[2]));
+      // Tap to open the full picture (diagrams can be small on a phone).
+      out.push(`<figure class="afig"><a href="${src}" target="_blank" rel="noopener" aria-label="Open the full picture"><img src="${src}" alt="${esc(cap)}" loading="lazy"/></a>${cap ? `<figcaption>${inline(cap)}</figcaption>` : ""}</figure>`);
       continue;
     }
 

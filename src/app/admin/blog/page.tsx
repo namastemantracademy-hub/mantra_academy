@@ -163,6 +163,22 @@ export default function AdminBlogPage() {
     });
   };
 
+  // Picture button: upload the photo, then put "![caption](link)" at the cursor.
+  const pictureRef = useRef<HTMLInputElement | null>(null);
+  const [pictureBusy, setPictureBusy] = useState(0);
+  const insertPicture = async (file: File) => {
+    setPictureBusy(1);
+    try {
+      const m = await import('@/lib/uploadClient');
+      const j: any = await m.uploadFileToCloudinary(file, { onProgress: (p: number) => setPictureBusy(Math.max(1, p)) });
+      const url = String(j.secure_url || j.url || '').replace('/upload/', '/upload/f_auto,q_auto,w_1600,c_limit/');
+      insertBlock(`![Write a caption here](${url})`);
+      toast({ title: 'Picture added', description: 'Change “Write a caption here” to your caption.' });
+    } catch {
+      toast({ title: 'Picture not uploaded', description: 'Please try again with a JPG or PNG.' });
+    } finally { setPictureBusy(0); }
+  };
+
   // Insert a ready-made block on its own lines at the cursor.
   const insertBlock = (block: string) => {
     if (!contentRef.current || !editingPost) return;
@@ -357,7 +373,8 @@ export default function AdminBlogPage() {
                                         <Button size="sm" variant="ghost" title="Verse card" onClick={() => insertBlock('::: verse\nदेवनागरी पङ्क्तिः ।\ntransliteration line\nMeaning in English.\n— Source (optional)\n:::')}>Verse</Button>
                                         <Button size="sm" variant="ghost" title="Gold pull-quote" onClick={() => insertBlock('::: quote\nA line worth remembering.\n— Name (optional)\n:::')}>Pull-quote</Button>
                                         <Button size="sm" variant="ghost" title="Three-column summary" onClick={() => insertBlock('::: glance\nPractice: …\nSource: …\nFruit: …\n:::')}>Glance</Button>
-                                        <Button size="sm" variant="ghost" title="Picture with caption" onClick={() => insertBlock('![Caption under the picture](https://…)')}>Picture</Button>
+                                        <Button size="sm" variant="ghost" title="Upload a picture into the article" disabled={pictureBusy > 0} onClick={() => pictureRef.current?.click()}>{pictureBusy ? `Uploading ${pictureBusy}%…` : 'Picture'}</Button>
+                                        <input ref={pictureRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) insertPicture(f); }} />
                                         <Button size="sm" variant="ghost" onClick={() => insertHR()}>HR</Button>
                                         <Button size="sm" variant="ghost" onClick={() => setPreviewVisible(v => !v)}>{previewVisible ? 'Edit' : 'Preview'}</Button>
                                       </div>
