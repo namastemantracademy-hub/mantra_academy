@@ -5,6 +5,7 @@ import { getCourseBySlug } from "@/services/courseService";
 import { isHiddenCourse } from "@/lib/course-experience";
 import { renderArticle, readMinutes } from "@/lib/article-markdown";
 import { SacredArticle } from "@/components/home/sacred-article";
+import { READING_PREFS_SCRIPT } from "@/lib/reading-prefs";
 import { cormorant, inter, tiro } from "../../courses/[slug]/fonts";
 
 // Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
@@ -47,6 +48,8 @@ export default async function BlogPostPage({ params }: Props) {
   const { html, words } = renderArticle(post.content || "");
   return (
     <div className={`${cormorant.variable} ${inter.variable} ${tiro.variable}`}>
+      {/* Apply the reader's saved reading mode and text size before the page paints (no flash). */}
+      <script dangerouslySetInnerHTML={{ __html: READING_PREFS_SCRIPT }} />
       <SacredArticle post={{ ...post, content: undefined }} html={html} minutes={readMinutes(words)} course={course} related={related} />
     </div>
   );

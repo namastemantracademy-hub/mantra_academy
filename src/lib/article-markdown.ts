@@ -3,6 +3,7 @@
 //
 //   ## Heading / ### Heading    → numbered section heading (01, 02 …)
 //   ::: verse                    → verse card: Devanāgarī lines, then a transliteration line, then the meaning
+//                                  (an optional line "audio: https://…mp3" adds a small player)
 //   ::: quote                    → centred gold pull-quote (an optional last line "— Name" becomes the source)
 //   ::: glance                   → "At a glance" card, three columns: one "Title: text" per line
 //   ![caption](https://…)        → rounded picture with a caption
@@ -45,7 +46,14 @@ function format(s: string) {
 
 const stripItalic = (s: string) => s.trim().replace(/^\*(.+)\*$/, "$1").replace(/^_(.+)_$/, "$1");
 
-function verseCard(lines: string[]) {
+function verseCard(input: string[]) {
+  // "audio: https://…" → a player that loads nothing until pressed
+  let audio = "";
+  const lines = input.filter((l) => {
+    const m = l.trim().match(/^audio:\s*(\S+)$/i);
+    if (m && /^https?:\/\//i.test(m[1])) { audio = m[1]; return false; }
+    return true;
+  });
   const deva = lines.filter((l) => DEVA.test(l));
   const rest = lines.filter((l) => !DEVA.test(l) && l.trim());
   let source = "";
@@ -53,10 +61,12 @@ function verseCard(lines: string[]) {
   // Two or more other lines: the first is the transliteration. One line: it is the meaning.
   const translit = rest.length >= 2 ? rest.shift()! : "";
   const meaning = rest.join(" ");
-  return `<figure class="averse">${deva.length ? `<div class="av-deva" lang="sa">${deva.map((l) => inline(l.trim())).join("<br/>")}</div>` : ""}`
+  const copy = `<button type="button" class="av-copy" data-copy-verse aria-label="Copy this verse"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy</span></button>`;
+  return `<figure class="averse">${copy}${deva.length ? `<div class="av-deva" lang="sa">${deva.map((l) => inline(l.trim())).join("<br/>")}</div>` : ""}`
     + `${translit ? `<div class="av-tr">${inline(stripItalic(translit))}</div>` : ""}`
     + `${meaning ? `<div class="av-mean">${inline(stripItalic(meaning))}</div>` : ""}`
-    + `${source ? `<figcaption>${inline(source)}</figcaption>` : ""}</figure>`;
+    + `${source ? `<figcaption>${inline(source)}</figcaption>` : ""}`
+    + `${audio ? `<audio class="av-audio" controls preload="none" src="${esc(safeUrl(audio))}">Your browser cannot play this audio.</audio>` : ""}</figure>`;
 }
 
 function quoteCard(lines: string[]) {
@@ -93,6 +103,7 @@ export function renderArticle(md: string): { html: string; headings: ArticleHead
   let para: string[] = [];
   let list: { type: "ul" | "ol"; items: string[] } | null = null;
   const usedIds = new Set<string>();
+  const numberedAt: number[] = []; // where each numbered heading sits in out[]
 
   const flushList = () => {
     if (!list) return;
@@ -147,6 +158,7 @@ export function renderArticle(md: string): { html: string; headings: ArticleHead
         // "1. Adhilokam" → keep the words, drop the typed number
         const clean = text.replace(/^\d+[.)]\s+/, "");
         headings.push({ id, text: clean, num });
+        numberedAt.push(out.length);
         out.push(`<h${level} id="${id}" class="anum"><span class="an" aria-hidden="true">${num}</span><span class="at">${inline(clean)}</span></h${level}>`);
       } else {
         out.push(`<h${level} id="${id}">${inline(text)}</h${level}>`);
@@ -188,6 +200,14 @@ export function renderArticle(md: string): { html: string; headings: ArticleHead
     para.push(line);
   }
   flush();
+
+  // "In this article": a quiet, folded contents list after the opening section (before the 2nd numbered heading).
+  if (headings.length >= 4) {
+    const toc = `<nav class="atoc" aria-label="In this article"><details><summary><span>In this article</span><small>${headings.length} sections</small></summary><ol>${headings
+      .map((h) => `<li><a href="#${h.id}"><span class="tn">${h.num}</span>${inline(h.text)}</a></li>`)
+      .join("")}</ol></details></nav>`;
+    out.splice(numberedAt[1], 0, toc);
+  }
 
   const words = src.replace(/[#*_>:•\-\[\]()!]/g, " ").split(/\s+/).filter(Boolean).length;
   return { html: out.join("\n"), headings, words };

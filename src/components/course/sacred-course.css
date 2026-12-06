@@ -887,3 +887,100 @@
   .sacred .apull blockquote{font-size:24px}
   .sacred .aglance .ag-cols{grid-template-columns:1fr;gap:12px}
 }
+
+/* ---------- Wisdom article: calm reading (v3) ---------- */
+/* Text size: 3 steps, chosen by the reader (html[data-afs]) */
+.sacred.article{--afs:18px}
+html[data-afs="0"] .sacred.article{--afs:16.5px}
+html[data-afs="2"] .sacred.article{--afs:20px}
+.sacred .prosa.aprosa{max-width:700px;font-size:var(--afs);line-height:1.75}
+.sacred .aprosa p{margin:0 0 1em}
+.sacred .aprogress span{box-shadow:none;transition:none}
+/* verse card: clearer transliteration and meaning */
+.sacred .averse{display:flex;flex-direction:column}
+.sacred .averse .av-tr{font:500 17px/1.6 var(--sans);font-style:normal;letter-spacing:.005em;color:var(--ivory)}
+.sacred .averse .av-mean{font-size:16.5px;line-height:1.65;color:var(--body)}
+.sacred .av-copy{order:10;align-self:center;margin-top:14px;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(224,178,92,.35);background:transparent;color:var(--soft);font:500 12.5px var(--sans);cursor:pointer}
+.sacred .av-copy:hover{color:var(--ivory);border-color:var(--gold)}
+.sacred .av-copy svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sacred .av-audio{order:11;display:block;width:100%;max-width:360px;height:36px;margin:12px auto 0}
+/* reading tools row */
+.sacred .atools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:700px;margin:0 auto 30px;padding-bottom:18px;border-bottom:1px solid rgba(224,178,92,.2)}
+.sacred .agap{flex:1}
+.sacred .atool{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid rgba(224,178,92,.4);background:transparent;color:var(--ivory);font:500 14px var(--sans);text-decoration:none;cursor:pointer}
+.sacred .atool:hover,.sacred .aseg button:hover:not(:disabled){background:rgba(224,178,92,.1)}
+.sacred .atool[aria-pressed="true"]{border-color:var(--gold)}
+.sacred .atool svg,.sacred .atop svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sacred .aseg{display:inline-flex;border:1px solid rgba(224,178,92,.4);border-radius:999px;overflow:hidden}
+.sacred .aseg button{width:46px;height:40px;border:0;background:transparent;color:var(--ivory);font:600 17px var(--serif);cursor:pointer}
+.sacred .aseg button+button{border-left:1px solid rgba(224,178,92,.4);font-size:20px}
+.sacred .aseg button sup{font-size:.6em;margin-left:1px}
+.sacred .aseg button:disabled{opacity:.35;cursor:default}
+.sacred .ashare-end{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:700px;margin:2.6em auto 0;padding-top:22px;border-top:1px solid rgba(224,178,92,.2)}
+.sacred .ashare-end>span{margin-right:auto;color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+/* contents */
+.sacred .atoc{margin:2em 0}
+.sacred .atoc details{border:1px solid rgba(224,178,92,.35);border-radius:18px}
+.sacred .atoc summary{display:flex;align-items:center;gap:12px;padding:12px 20px;font:600 12.5px var(--sans);color:var(--gold);letter-spacing:.18em;text-transform:uppercase}
+.sacred .atoc summary>span{margin-right:auto}
+.sacred .atoc summary:after{font-size:22px}
+.sacred .atoc summary::-webkit-details-marker{display:none}
+.sacred .atoc summary small{letter-spacing:.04em;text-transform:none;font-weight:500;font-size:13px;color:var(--soft)}
+.sacred .aprosa .atoc ol{list-style:none;margin:0;padding:2px 20px 16px}
+.sacred .aprosa .atoc li{margin:0;padding:0}
+.sacred .aprosa .atoc li::marker{content:""}
+.sacred .atoc a{display:flex;gap:12px;padding:7px 0;color:var(--body);text-decoration:none;font-size:.9em;line-height:1.45;border-top:1px solid rgba(224,178,92,.12)}
+.sacred .atoc a:hover{color:var(--ivory)}
+.sacred .atoc .tn{flex:none;min-width:1.7em;font:italic 500 1.05em/1.35 var(--serif);color:var(--gold)}
+/* back to top: above the assistant button */
+.sacred .atop{position:fixed;right:34px;bottom:104px;z-index:50;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(224,178,92,.5);background:#3a1914;color:var(--gold2);cursor:pointer}
+/* keyboard focus */
+.sacred .atool:focus-visible,.sacred .aseg button:focus-visible,.sacred .av-copy:focus-visible,.sacred .atoc summary:focus-visible,.sacred .atoc a:focus-visible,.sacred .atop:focus-visible,.sacred .aprosa a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+/* nothing moves while reading */
+body:has(.sacred.article) .animate-pulse{animation:none}
+@media (prefers-reduced-motion:reduce){.sacred.article *,.sacred.article *::before,.sacred.article *::after{transition:none!important;animation:none!important}}
+
+/* Reading mode: warm paper (html[data-aread="paper"]) */
+html[data-aread="paper"] .sacred .aread{
+  --ivory:#2B1A16;--body:#3A2A22;--muted:#5E4A3C;--soft:#6B5646;--gold:#8A5A12;--gold2:#7A4A12;--gold-soft:#7A4A12;--line:#DCC9A8;--glow:none;
+  background:#FBF6EE;color:#2B1A16;
+  /* paper reaches the screen edges even inside the site's padded container */
+  box-shadow:0 0 0 100vmax #FBF6EE;clip-path:inset(0 -100vmax)
+}
+html[data-aread="paper"] .sacred .aread .averse{background:#F6EEDF;border-color:rgba(138,90,18,.35)}
+html[data-aread="paper"] .sacred .aread .aglance,html[data-aread="paper"] .sacred .aread .achips span{background:#F6EEDF;border-color:rgba(138,90,18,.35)}
+html[data-aread="paper"] .sacred .aread .aarch{border-color:rgba(138,90,18,.45)}
+html[data-aread="paper"] .sacred .aread .aarch::after{border-color:rgba(255,255,255,.6)}
+html[data-aread="paper"] .sacred .aread .anum,html[data-aread="paper"] .sacred .aread .atools,html[data-aread="paper"] .sacred .aread .ashare-end{border-color:rgba(138,90,18,.22)}
+html[data-aread="paper"] .sacred .aread .atool,html[data-aread="paper"] .sacred .aread .aseg,html[data-aread="paper"] .sacred .aread .aseg button+button,html[data-aread="paper"] .sacred .aread .av-copy,html[data-aread="paper"] .sacred .aread .atoc details{border-color:rgba(138,90,18,.35)}
+html[data-aread="paper"] .sacred .aread .atoc a{border-color:rgba(138,90,18,.12)}
+html[data-aread="paper"] .sacred .aread .afig img{border-color:#DCC9A8}
+html[data-aread="paper"] .sacred .aread .aprosa ul li::before{color:#A8731F}
+
+@media (max-width:900px){
+  .sacred.article{--afs:17px}
+  html[data-afs="0"] .sacred.article{--afs:16px}
+  html[data-afs="2"] .sacred.article{--afs:19px}
+  .sacred .prosa.aprosa{line-height:1.75}
+  .sacred .averse .av-tr{font-size:16.5px}
+  .sacred .atools{margin-bottom:24px}
+  .sacred .atool{padding:0 13px}
+  .sacred .agap{display:none}
+  .sacred .atop{right:28px;bottom:100px}
+}
+
+/* Print: black on white, just the teaching */
+@media print{
+  body:has(.sacred.article) header,body:has(.sacred.article) footer,body:has(.sacred.article) .fixed,
+  .sacred .aprogress,.sacred .atools,.sacred .ashare-end,.sacred .acourse,.sacred .arelated,.sacred .atop,.sacred .av-copy,.sacred .av-audio,.sacred .aback,.sacred .atoc,.sacred .aarch,.sacred.article>section:not(.abody-sec){display:none!important}
+  .sacred,.sacred .aread,.sacred section{background:#fff!important;padding:0!important}
+  .sacred.article *{color:#000!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important}
+  .sacred .wrap,.sacred.article .ahero .wrap.ahero-grid{max-width:none!important;padding:0!important;display:block!important}
+  .sacred.article .ahero h1{font-size:26pt!important}
+  .sacred .prosa.aprosa{max-width:none;font-size:11.5pt;line-height:1.6}
+  .sacred .averse,.sacred .aglance{border:1px solid #999!important;break-inside:avoid}
+  .sacred .afig{break-inside:avoid}.sacred .afig img{max-height:60vh;width:auto;max-width:100%;margin:0 auto;border-color:#999!important}
+  .sacred .aprosa h2,.sacred .aprosa h3{break-after:avoid}
+}
+/* no double line under the reading tools */
+.sacred .atools+.aprosa>.anum:first-child{border-top:0;padding-top:0;margin-top:.4em}

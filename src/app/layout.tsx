@@ -35,7 +35,7 @@ export default function RootLayout({
 
 
   return (
-    <html lang="en" className={cn(cormorant.variable, inter.variable, montserrat.variable)}>
+    <html lang="en" className={cn(cormorant.variable, inter.variable, montserrat.variable)} suppressHydrationWarning>
       <head>
         {/* Course pages set their own title and description (generateMetadata). */}
         {!isFullBleed && <title>Mantra Academy</title>}
