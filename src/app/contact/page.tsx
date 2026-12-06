@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/share-meta";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PolicyPage, CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL } from "@/components/policy-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta({
   title: "Contact Us | Mantra Academy",
   description: "Reach Mantra Academy by email, phone or WhatsApp.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

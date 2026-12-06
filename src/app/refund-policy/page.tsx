@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/share-meta";
 import Link from "next/link";
 import { PolicyPage, CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from "@/components/policy-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta({
   title: "Refund & Cancellation Policy | Mantra Academy",
   description: "Refund within 7 days of payment or before your second class.",
-};
+  path: "/refund-policy",
+});
 
 export default function RefundPolicyPage() {
   return (

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/share-meta";
 import Link from "next/link";
 import { PolicyPage, CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, GRIEVANCE_CONTACT } from "@/components/policy-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta({
   title: "Terms & Conditions | Mantra Academy",
   description: "The terms for joining Mantra Academy courses, workshops and personal classes.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

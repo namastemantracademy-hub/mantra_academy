@@ -6,6 +6,7 @@ import { isHiddenCourse } from "@/lib/course-experience";
 import { renderArticle, readMinutes } from "@/lib/article-markdown";
 import { SacredArticle } from "@/components/home/sacred-article";
 import { READING_PREFS_SCRIPT } from "@/lib/reading-prefs";
+import { shareMeta, shareImage } from "@/lib/share-meta";
 import { cormorant, inter, tiro } from "../../courses/[slug]/fonts";
 
 // Cached and refreshed every 5 minutes; Admin changes refresh it at once (see lib/refresh-site.ts).
@@ -22,7 +23,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post: any = await getPostBySlug(slug);
   if (!post) return { title: "Article not found | Mantra Academy" };
   const title = String(post.title || "").replace(/\*/g, "");
-  return { title: `${title} | Mantra Academy`, description: post.excerpt || undefined };
+  const date = post.date || post.createdAt;
+  return shareMeta({
+    title: `${title} | Mantra Academy`,
+    description: post.excerpt || undefined,
+    path: `/blog/${slug}`,
+    image: shareImage(post.image),
+    imageAlt: title,
+    type: "article",
+    publishedTime: date ? new Date(date).toISOString() : undefined,
+    authors: post.author ? [String(post.author)] : undefined,
+  });
 }
 
 const when = (p: any) => new Date(p.date || p.createdAt || 0).getTime() || 0;

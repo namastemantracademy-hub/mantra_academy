@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/share-meta";
 import Link from "next/link";
 import { PolicyPage, CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, GRIEVANCE_CONTACT } from "@/components/policy-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = shareMeta({
   title: "Privacy Policy | Mantra Academy",
   description: "What personal details Mantra Academy collects, why, and your rights under India's DPDP Act.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
