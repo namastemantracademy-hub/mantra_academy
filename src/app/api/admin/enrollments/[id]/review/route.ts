@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const r = action === "approve" ? await approveUpiEnrollment(id) : await rejectUpiEnrollment(id);
     if (!r) return NextResponse.json({ error: "This enrolment was already handled, or is not a pending UPI payment." }, { status: 409 });
-    return NextResponse.json({ ok: true, status: r.status, emailed: Boolean(r.emailsSentAt) });
+    return NextResponse.json({ ok: true, status: r.doc.status, emailed: r.emailed });
   } catch (err) {
     console.error("UPI review failed:", err);
     return NextResponse.json({ error: "Could not save. Please try again." }, { status: 500 });

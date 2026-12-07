@@ -15,24 +15,26 @@ export default function PaymentsPage() {
   const [q, setQ] = useState("");
   const [busyId, setBusyId] = useState("");
   const [msg, setMsg] = useState("");
+  // "Are you sure?" shown on the card itself (pop-up questions are blocked in some browsers).
+  const [ask, setAsk] = useState<{ id: string; action: "approve" | "reject" } | null>(null);
 
   // UPI: approve only after you see the payment (amount + UPI reference) in your bank app.
   const review = async (r: AdminEnrollment, action: "approve" | "reject") => {
-    const ask = action === "approve"
-      ? `Approve ${r.name}'s UPI payment of ${rupees(r.amount)}?\n\nUPI reference: ${r.upiUtr}\n\nOnly approve if you can see this payment in your bank app. ${r.name.split(" ")[0]} will get the confirmation email.`
-      : `Reject ${r.name}'s UPI payment?\n\nUPI reference: ${r.upiUtr}\n\n${r.name.split(" ")[0]} will get a polite email asking them to contact you on WhatsApp.`;
-    if (!window.confirm(ask)) return;
     setBusyId(r._id); setMsg("");
     try {
       const res = await fetch(`/api/admin/enrollments/${r._id}/review`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d?.error || "Could not save");
       setRows((all) => all.map((x) => (x._id === r._id ? { ...x, status: d.status, paidAt: d.status === "paid" ? new Date().toISOString() : x.paidAt } : x)));
-      setMsg(action === "approve" ? `Approved. ${d.emailed ? "Confirmation email sent" : "Saved, but the email could not be sent — please message them"} to ${r.name}.` : `Rejected. ${r.name} was asked to contact you on WhatsApp.`);
+      const who = r.name;
+      setMsg(action === "approve"
+        ? (d.emailed ? `Approved. Confirmation email sent to ${who}.` : `Approved and marked paid. The email could not be sent, so please message ${who} on WhatsApp.`)
+        : (d.emailed ? `Rejected. ${who} was emailed and asked to contact you on WhatsApp.` : `Rejected. The email could not be sent, so please message ${who} on WhatsApp.`));
     } catch (e: any) {
       setMsg(e?.message || "Could not save. Try again.");
     } finally {
       setBusyId("");
+      setAsk(null);
     }
   };
 
@@ -108,12 +110,26 @@ export default function PaymentsPage() {
             {r.method === "upi" && (
               <div className="adm-muted">UPI reference <b style={{ letterSpacing: ".06em" }}>{r.upiUtr}</b> · code {r.upiCode}</div>
             )}
-            {r.status === "pending" && (
-              <div className="acts">
-                <button type="button" className="adm-btn" disabled={busyId === r._id} onClick={() => review(r, "approve")}>✓ Approve — I see it in my bank</button>
-                <button type="button" className="adm-btn sec" disabled={busyId === r._id} onClick={() => review(r, "reject")}>Reject</button>
+            {r.status === "pending" && (ask?.id === r._id ? (
+              <div className="adm-card" role="alertdialog" aria-label="Please confirm" style={{ marginTop: 10, background: ask.action === "approve" ? "#eef7f0" : "#fbefed" }}>
+                {ask.action === "approve" ? (
+                  <p style={{ margin: "0 0 10px" }}><b>Approve {rupees(r.amount)} from {r.name}?</b><br />Only if you can see UPI reference <b>{r.upiUtr}</b> in your bank app. {r.name.split(" ")[0]} will get the confirmation email.</p>
+                ) : (
+                  <p style={{ margin: "0 0 10px" }}><b>Reject {r.name}’s payment?</b><br />{r.name.split(" ")[0]} will get a polite email asking them to contact you on WhatsApp.</p>
+                )}
+                <div className="acts">
+                  <button type="button" className="adm-btn" disabled={busyId === r._id} onClick={() => review(r, ask.action)}>
+                    {busyId === r._id ? "Saving…" : ask.action === "approve" ? "Yes, approve" : "Yes, reject"}
+                  </button>
+                  <button type="button" className="adm-btn sec" disabled={busyId === r._id} onClick={() => setAsk(null)}>Cancel</button>
+                </div>
               </div>
-            )}
+            ) : (
+              <div className="acts">
+                <button type="button" className="adm-btn" onClick={() => { setAsk({ id: r._id, action: "approve" }); setMsg(""); }}>✓ Approve — I see it in my bank</button>
+                <button type="button" className="adm-btn sec" onClick={() => { setAsk({ id: r._id, action: "reject" }); setMsg(""); }}>Reject</button>
+              </div>
+            ))}
             <div className="acts">
               <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}>📞 {r.phone}</a>
               <a href={`https://wa.me/${waNumber(r.phone)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>

@@ -45,7 +45,7 @@ export async function markEnrollmentFailed(orderId: string): Promise<void> {
 // A person must approve every UPI payment: nothing here marks one paid on its own.
 
 /** Admin pressed Approve: pending → paid, then the usual confirmation email (no second admin alert). */
-export async function approveUpiEnrollment(id: string): Promise<IEnrollment | null> {
+export async function approveUpiEnrollment(id: string): Promise<{ doc: IEnrollment; emailed: boolean } | null> {
   await connectToDatabase();
   const updated = await Enrollment.findOneAndUpdate(
     { _id: id, method: "upi", status: "pending" },
@@ -53,19 +53,21 @@ export async function approveUpiEnrollment(id: string): Promise<IEnrollment | nu
     { new: true }
   );
   if (!updated) return null;
+  let emailed = false;
   try {
-    if (await sendEnrollmentEmails(updated, { notifyAdmin: false })) {
+    emailed = await sendEnrollmentEmails(updated, { notifyAdmin: false });
+    if (emailed) {
       updated.emailsSentAt = new Date();
       await updated.save();
     }
   } catch (err) {
     console.error("UPI approve email error:", err);
   }
-  return updated;
+  return { doc: updated, emailed };
 }
 
 /** Admin pressed Reject: pending → rejected, then a polite email asking them to contact us. */
-export async function rejectUpiEnrollment(id: string): Promise<IEnrollment | null> {
+export async function rejectUpiEnrollment(id: string): Promise<{ doc: IEnrollment; emailed: boolean } | null> {
   await connectToDatabase();
   const updated = await Enrollment.findOneAndUpdate(
     { _id: id, method: "upi", status: "pending" },
@@ -73,10 +75,11 @@ export async function rejectUpiEnrollment(id: string): Promise<IEnrollment | nul
     { new: true }
   );
   if (!updated) return null;
+  let emailed = false;
   try {
-    await sendUpiRejectedEmail(updated);
+    emailed = await sendUpiRejectedEmail(updated);
   } catch (err) {
     console.error("UPI reject email error:", err);
   }
-  return updated;
+  return { doc: updated, emailed };
 }
