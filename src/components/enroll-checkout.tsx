@@ -12,6 +12,13 @@ import "./enroll-checkout.css";
 
 const COUNTRIES = ["India", "United States", "United Kingdom", "Canada", "Australia", "Singapore", "United Arab Emirates", "Germany", "New Zealand", "Other"];
 const WHATSAPP = "https://wa.me/919108787550";
+// Where each app shows the UTR (the 12-digit number the bank also shows).
+const UTR_HELP = [
+  { app: "PhonePe", where: "Open the payment → under “Debited from”, copy the number after “UTR”." },
+  { app: "GPay", where: "Open the payment → copy the “UPI transaction ID”." },
+  { app: "Paytm", where: "Open the payment → copy the “UPI Ref No.”." },
+  { app: "Other", where: "Open the payment details and look for “UTR”, “UPI Ref No.” or “RRN”: 12 digits." },
+];
 
 type Props = {
   slug: string;
@@ -35,6 +42,7 @@ export function EnrollCheckout({ slug, title, price, feeType, payable, startLine
   const [chosen, setChosen] = useState(false); // once the student picks, the country no longer changes it
   const [utr, setUtr] = useState("");
   const [utrWarn, setUtrWarn] = useState("");
+  const [helpApp, setHelpApp] = useState<number | null>(null);
   const [agree, setAgree] = useState(false);
   const [guardian, setGuardian] = useState(false);
   const [error, setError] = useState("");
@@ -250,19 +258,26 @@ export function EnrollCheckout({ slug, title, price, feeType, payable, startLine
                         <p className="uco-id">Note <code>{upi.code}</code></p>
                       </div>
                     </div>
-                    <label className="uco-field uco-utr"><span>After paying: UTR / UPI reference number (12 digits)</span>
+                    <label className="uco-field uco-utr"><span>After paying, enter the 12-digit UTR</span>
                       <input inputMode="numeric" autoComplete="off" value={utr}
-                        onChange={(e) => onUtr(e.target.value)} placeholder="e.g. 282992157935" aria-describedby="utr-help utr-warn" aria-invalid={Boolean(utrWarn)} />
+                        onChange={(e) => onUtr(e.target.value)} placeholder="UTR number" aria-describedby="utr-warn" aria-invalid={Boolean(utrWarn)} />
                       {utrWarn ? <small id="utr-warn" className="uco-warn" role="alert">{utrWarn}</small>
                         : utr.length > 0 && utr.length < 12 ? <small id="utr-warn" className="uco-count">{utr.length} of 12 digits</small> : null}
-                      <span className="uco-where" id="utr-help">
-                        <b>Where to find it: open the payment in your app</b>
-                        <span><em>PhonePe</em> “UTR”, under “Debited from”</span>
-                        <span><em>Google Pay</em> “UPI transaction ID”</span>
-                        <span><em>Paytm</em> “UPI Ref No.”</span>
-                        <span><em>BHIM / bank app</em> “UTR” or “RRN”</span>
-                      </span>
                     </label>
+                    <div className="uco-where" id="utr-help">
+                      {helpApp === null ? (
+                        <button type="button" className="uco-where-link" onClick={() => setHelpApp(0)}>Where do I find the UTR?</button>
+                      ) : (
+                        <>
+                          <div className="uco-apps" role="tablist" aria-label="Your UPI app">
+                            {UTR_HELP.map((h, i) => (
+                              <button key={h.app} type="button" role="tab" aria-selected={helpApp === i} className={helpApp === i ? "on" : ""} onClick={() => setHelpApp(i)}>{h.app}</button>
+                            ))}
+                          </div>
+                          <p role="tabpanel">{UTR_HELP[helpApp].where}</p>
+                        </>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <p className="uco-cardnote">You’ll pay {fee} securely on Razorpay’s payment window in the next step{upi ? "" : " · UPI, cards and net banking"}.</p>
