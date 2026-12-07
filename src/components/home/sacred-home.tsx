@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Course } from "@/lib/initial-data";
-import { PayEnrollDialog } from "@/components/pay-enroll-dialog";
 import { WaitlistDialog } from "@/components/waitlist-dialog";
 import { getCourseExperience, TEACHERS } from "@/lib/course-experience";
 import { resolveContent } from "@/lib/course-content";
@@ -90,7 +89,6 @@ export function Shloka() {
 
 export function SacredHome({ courses, announcements, testimonies }: { courses: Course[]; announcements: Announcement[]; testimonies: Testimony[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [payFor, setPayFor] = useState<Course | null>(null);
   const [waitFor, setWaitFor] = useState<Course | null>(null);
   useReveal(rootRef);
 
@@ -102,10 +100,6 @@ export function SacredHome({ courses, announcements, testimonies }: { courses: C
   return (
     <div className="sacred home" ref={rootRef}>
       <IllustrationSprite />
-      {payFor && (
-        <PayEnrollDialog open onOpenChange={(o) => !o && setPayFor(null)} slug={payFor.slug}
-          title={resolveContent(payFor as any, getCourseExperience(payFor.slug)).title} price={payFor.price} feeType={payFor.feeType} />
-      )}
       {waitFor && (
         <WaitlistDialog open onOpenChange={(o) => !o && setWaitFor(null)} slug={waitFor.slug}
           title={resolveContent(waitFor as any, getCourseExperience(waitFor.slug)).title} />
@@ -153,7 +147,7 @@ export function SacredHome({ courses, announcements, testimonies }: { courses: C
       {/* COURSES */}
       <section><div className="wrap">
         <div className="lhead"><div className="eyebrow" data-rv>Courses</div><h2 className="h" data-rv>Begin <em>your sādhana</em></h2></div>
-        <div className="cgrid">{featured.map((c) => <CourseCard key={c.slug} c={c} onPay={setPayFor} onWait={setWaitFor} />)}</div>
+        <div className="cgrid">{featured.map((c) => <CourseCard key={c.slug} c={c} onWait={setWaitFor} />)}</div>
         <div className="center" style={{ marginTop: 30 }}><Link className="btn ghost" href="/courses">See all courses →</Link></div>
       </div></section>
 

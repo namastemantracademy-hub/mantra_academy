@@ -57,6 +57,10 @@ function buildTodos(courses: AdminCourse[], pays: AdminEnrollment[], waiting: Ad
       todos.push({ tone: "gold", html: [{ strong: name }, { text: " is open but has no upcoming start date. Visitors see “Starting soon”." }], href: "/admin/courses", cta: "Set start date" });
     }
   }
+  const upi = pays.filter((p) => p.status === "pending");
+  if (upi.length) {
+    todos.push({ tone: "red", html: [{ strong: `${upi.length} UPI ${upi.length === 1 ? "payment" : "payments"}` }, { text: " to check in your bank app. Students are waiting for their confirmation." }], href: "/admin/payments?show=upi", cta: "Check now" });
+  }
   const pending = pays.filter((p) => p.status === "created" && Date.now() - new Date(p.createdAt).getTime() < 2 * DAY);
   if (pending.length) {
     todos.push({ tone: "gold", html: [{ strong: `${pending.length} ${pending.length === 1 ? "person" : "people"}` }, { text: " started paying in the last 2 days but didn’t finish. You could message them." }], href: "/admin/payments?show=unfinished", cta: "See them" });

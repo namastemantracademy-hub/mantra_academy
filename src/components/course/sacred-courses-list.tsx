@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Course } from "@/lib/initial-data";
-import { PayEnrollDialog } from "@/components/pay-enroll-dialog";
 import { WaitlistDialog } from "@/components/waitlist-dialog";
 import { getCourseExperience } from "@/lib/course-experience";
 import { resolveContent } from "@/lib/course-content";
@@ -44,7 +43,6 @@ const FAQS = [
 export function SacredCoursesList({ courses }: { courses: Course[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<Group>("all");
-  const [payFor, setPayFor] = useState<Course | null>(null);
   const [waitFor, setWaitFor] = useState<Course | null>(null);
 
   const items = useMemo(
@@ -77,10 +75,6 @@ export function SacredCoursesList({ courses }: { courses: Course[] }) {
   return (
     <div className="sacred clist" ref={rootRef}>
       <IllustrationSprite />
-      {payFor && (
-        <PayEnrollDialog open={!!payFor} onOpenChange={(o) => !o && setPayFor(null)} slug={payFor.slug}
-          title={resolveContent(payFor as any, getCourseExperience(payFor.slug)).title} price={payFor.price} feeType={payFor.feeType} />
-      )}
       {waitFor && (
         <WaitlistDialog open={!!waitFor} onOpenChange={(o) => !o && setWaitFor(null)} slug={waitFor.slug}
           title={resolveContent(waitFor as any, getCourseExperience(waitFor.slug)).title} />
@@ -114,7 +108,7 @@ export function SacredCoursesList({ courses }: { courses: Course[] }) {
       {open.length > 0 && (
         <section><div className="wrap">
           <div className="lhead"><div className="eyebrow">Registrations open</div><h2 className="h">Begin <em>your sādhana</em></h2></div>
-          <div className="cgrid">{open.map(({ c, x }) => <CourseCard key={c.slug} c={c} onPay={setPayFor} onWait={setWaitFor} />)}</div>
+          <div className="cgrid">{open.map(({ c, x }) => <CourseCard key={c.slug} c={c} onWait={setWaitFor} />)}</div>
         </div></section>
       )}
 
@@ -122,7 +116,7 @@ export function SacredCoursesList({ courses }: { courses: Course[] }) {
       {waiting.length > 0 && (
         <section className="alt"><div className="wrap">
           <div className="lhead"><div className="eyebrow">Opening soon</div><h2 className="h">Join the <em>waitlist</em></h2><p className="lead">Be the first to know when the next batch opens.</p></div>
-          <div className="cgrid">{waiting.map(({ c, x }) => <CourseCard key={c.slug} c={c} onPay={setPayFor} onWait={setWaitFor} />)}</div>
+          <div className="cgrid">{waiting.map(({ c, x }) => <CourseCard key={c.slug} c={c} onWait={setWaitFor} />)}</div>
         </div></section>
       )}
 

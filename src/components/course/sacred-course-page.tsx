@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Course } from "@/lib/initial-data";
-import { PayEnrollDialog } from "@/components/pay-enroll-dialog";
 import { WaitlistDialog } from "@/components/waitlist-dialog";
 import { PersonalRequestDialog } from "@/components/personal-request-dialog";
 import { DEFAULT_PERSONAL_PRICING, personalDetails, type PersonalPricing } from "@/lib/personal-pricing";
@@ -60,7 +60,7 @@ function Mandala() {
 
 
 export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PRICING, experienceKey }: { course: Course & { _id?: string }; personalPricing?: PersonalPricing; experienceKey?: string }) {
-  const [enrollOpen, setEnrollOpen] = useState(false);
+  const router = useRouter();
   const [personalOpen, setPersonalOpen] = useState(false);
   // Show US$ first to visitors outside India (guessed from their time zone; they can switch).
   const [abroad, setAbroad] = useState(false);
@@ -154,7 +154,8 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
     return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
   }, []);
 
-  const enroll = () => (waitlist ? setWaitOpen(true) : setEnrollOpen(true));
+  // Pay & Enroll → the checkout page (UPI or card).
+  const enroll = () => (waitlist ? setWaitOpen(true) : router.push(`/enroll/${course.slug}`));
   const cta = waitlist ? "Join the waitlist" : "Pay & Enroll";
   const amount = price !== undefined ? formatRupees(price) : "";
   const usd = (course as any).priceUSD > 0 ? Math.round((course as any).priceUSD) : x.usd;
@@ -179,7 +180,6 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
         <PersonalRequestDialog open={personalOpen} onOpenChange={setPersonalOpen} slug={course.slug} title={title}
           priceLine={`${pMain} / month (${pAlt})`} />
       )}
-      <PayEnrollDialog open={enrollOpen} onOpenChange={setEnrollOpen} slug={course.slug} title={title} price={course.price} feeType={course.feeType} />
 
       {/* HERO */}
       <header className="hero">

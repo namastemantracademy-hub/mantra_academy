@@ -168,3 +168,5 @@ input[type=date].ced-in{min-height:44px}
 @media (min-width:768px){.ced-bar{left:16rem}}
 @media (max-width:767px){.ced-bar{bottom:calc(62px + env(safe-area-inset-bottom));padding:8px 14px}.ced{padding-bottom:150px}}
 .ced-new .ced-field{margin-top:4px}
+.adm-pill.pending{background:#fdecc8;color:#7a4a05}
+.adm-pill.rejected{background:#f6dcd8;color:#8a2f20}

@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Illus, IllustrationSprite } from "@/components/course/illustrations";
 import { CourseCard } from "@/components/course/course-card";
-import { PayEnrollDialog } from "@/components/pay-enroll-dialog";
 import { WaitlistDialog } from "@/components/waitlist-dialog";
 import { getCourseExperience } from "@/lib/course-experience";
 import { resolveContent } from "@/lib/course-content";
@@ -126,7 +125,6 @@ export function SacredArticle({ post, html, minutes, course, related }: ArticleP
     el.addEventListener("click", onClick);
     return () => el.removeEventListener("click", onClick);
   }, [html]);
-  const [payFor, setPayFor] = useState<Course | null>(null);
   const [waitFor, setWaitFor] = useState<Course | null>(null);
   useReveal(rootRef);
 
@@ -158,7 +156,6 @@ export function SacredArticle({ post, html, minutes, course, related }: ArticleP
     <div className="sacred home article" ref={rootRef}>
       <IllustrationSprite />
       <div className="aprogress" aria-hidden><span style={{ transform: `scaleX(${progress})` }} /></div>
-      {payFor && <PayEnrollDialog open onOpenChange={(o) => !o && setPayFor(null)} slug={payFor.slug} title={courseTitle} price={payFor.price} feeType={payFor.feeType} />}
       {waitFor && <WaitlistDialog open onOpenChange={(o) => !o && setWaitFor(null)} slug={waitFor.slug} title={courseTitle} />}
 
       <div className="aread">
@@ -207,7 +204,7 @@ export function SacredArticle({ post, html, minutes, course, related }: ArticleP
             <h2 className="h" data-rv>Go deeper with <em>{courseTitle}</em></h2>
             <p className="lead narrow" data-rv>Mantras are learned by listening, repeating and being corrected — join a live batch with our āchāryas.</p>
           </div>
-          <div className="acourse-card"><CourseCard c={course} onPay={setPayFor} onWait={setWaitFor} /></div>
+          <div className="acourse-card"><CourseCard c={course} onWait={setWaitFor} /></div>
         </div></section>
       ) : (
         <section style={{ paddingTop: 10 }}><div className="wrap">

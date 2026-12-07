@@ -1,6 +1,5 @@
-/* Checkout (preview): Sacred / Soft Kumkum, site colours and fonts only. Mobile first. */
+/* Checkout: Sacred / Soft Kumkum, site colours and fonts only. Mobile first. */
 .sacred.uco{padding-bottom:72px}
-.sacred .uco-preview{background:var(--bg2);border-bottom:1px solid var(--line);color:var(--gold-soft);font-size:12.5px;letter-spacing:.04em;text-align:center;padding:8px 16px}
 .sacred .uco-wrap{max-width:640px;padding-top:28px}
 .sacred .uco-back{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;margin-bottom:18px}
 .sacred .uco-back:hover{color:var(--gold2)}
@@ -66,6 +65,9 @@
 .sacred .uco-agree a,.sacred .uco-small a{color:var(--gold2);text-underline-offset:3px}
 .sacred .uco-error{color:#FFB4A2;background:rgba(160,40,30,.22);border:1px solid rgba(255,140,120,.35);border-radius:12px;padding:10px 14px;font-size:14px}
 .sacred .uco-submit{font-size:17px;min-height:56px}
+.sacred .uco-submit:disabled{opacity:.75;cursor:wait;transform:none}
+.sacred .uco-consent{display:flex;flex-direction:column;gap:12px}
+.sacred .uco-step:disabled{opacity:.8}
 .sacred .uco-small{color:var(--soft);font-size:13px;line-height:1.5}
 .sacred .uco-small.center{text-align:center;margin-top:-12px}
 

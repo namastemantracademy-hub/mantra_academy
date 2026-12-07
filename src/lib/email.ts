@@ -41,7 +41,8 @@ ${inner}
 </div>`;
 }
 
-export async function sendEnrollmentEmails(e: IEnrollment): Promise<boolean> {
+/** Payment confirmed (Razorpay, or UPI after an admin approves it). For UPI the admin already had an alert, so notifyAdmin is off. */
+export async function sendEnrollmentEmails(e: IEnrollment, { notifyAdmin = true }: { notifyAdmin?: boolean } = {}): Promise<boolean> {
   const t = getTransporter();
   if (!t) {
     console.warn("Email not sent: GMAIL_USER / GMAIL_APP_PASSWORD are not set");
@@ -51,7 +52,9 @@ export async function sendEnrollmentEmails(e: IEnrollment): Promise<boolean> {
   const adminTo = process.env.ADMIN_NOTIFY_EMAIL || process.env.GMAIL_USER!;
   const name = escapeHtml(e.name);
   const course = escapeHtml(e.courseTitle);
-  const paymentId = escapeHtml(e.razorpayPaymentId || "");
+  const isUpi = e.method === "upi";
+  const paymentId = escapeHtml((isUpi ? e.upiUtr : e.razorpayPaymentId) || "");
+  const paymentLabel = isUpi ? "UPI reference" : "Payment ID";
   const amount = escapeHtml(formatAmount(e));
 
   const studentHtml = shell(`
@@ -60,7 +63,7 @@ export async function sendEnrollmentEmails(e: IEnrollment): Promise<boolean> {
 <table style="font-size:14px;margin:12px 0">
 <tr><td style="padding:2px 12px 2px 0;color:#6B5B4B">Course</td><td>${course}</td></tr>
 <tr><td style="padding:2px 12px 2px 0;color:#6B5B4B">Amount</td><td>${amount}</td></tr>
-<tr><td style="padding:2px 12px 2px 0;color:#6B5B4B">Payment ID</td><td>${paymentId}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:#6B5B4B">${paymentLabel}</td><td>${paymentId}</td></tr>
 </table>
 <p style="font-size:14px;color:#6B5B4B">${escapeHtml(feeNote(e.feeType))}</p>
 <p><b>Next steps</b></p>
@@ -84,12 +87,86 @@ export async function sendEnrollmentEmails(e: IEnrollment): Promise<boolean> {
 
   const results = await Promise.allSettled([
     t.sendMail({ from, to: e.email, replyTo: adminTo, subject: `Enrollment confirmed: ${e.courseTitle}`, html: studentHtml }),
-    t.sendMail({ from, to: adminTo, replyTo: e.email, subject: `New enrollment: ${e.courseTitle} — ${e.name}`, html: adminHtml }),
+    ...(notifyAdmin ? [t.sendMail({ from, to: adminTo, replyTo: e.email, subject: `New enrollment: ${e.courseTitle} — ${e.name}`, html: adminHtml })] : []),
   ]);
   results.forEach((r) => {
     if (r.status === "rejected") console.error("Enrollment email failed:", r.reason);
   });
   return results.every((r) => r.status === "fulfilled");
+}
+
+// ---- UPI (direct) ----
+const CONTACT_WHATSAPP = "+91 91087 87550";
+const row = (label: string, value: string) => `<tr><td style="padding:2px 12px 2px 0;color:#6B5B4B">${label}</td><td>${value}</td></tr>`;
+const rupeesOf = (e: IEnrollment) => `₹${(e.amount / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+/** UPI enrolment saved as "pending": tell the student we're checking, and alert the admin to verify the UTR. */
+export async function sendUpiReceivedEmails(e: IEnrollment): Promise<boolean> {
+  const t = getTransporter();
+  if (!t) {
+    console.warn("UPI emails skipped: GMAIL_USER / GMAIL_APP_PASSWORD not set");
+    return false;
+  }
+  const from = `"Mantra Academy" <${process.env.GMAIL_USER}>`;
+  const adminTo = process.env.ADMIN_NOTIFY_EMAIL || process.env.GMAIL_USER!;
+  const first = escapeHtml(String(e.name).split(" ")[0]);
+  const course = escapeHtml(e.courseTitle);
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://www.mantracademy.in";
+  const studentHtml = shell(`
+<p>Namaste ${first},</p>
+<p>We've received your enrolment for <b>${course}</b>. We'll confirm within 24 hours once your payment is verified.</p>
+<table style="font-size:14px;margin:12px 0">
+${row("Amount", escapeHtml(rupeesOf(e)) + " via UPI")}
+${row("UPI reference", escapeHtml(e.upiUtr || ""))}
+${row("Enrolment code", escapeHtml(e.upiCode || ""))}
+</table>
+<p>Your confirmation email will include the WhatsApp group link and class details.</p>
+<p style="font-size:14px;color:#6B5B4B">Questions? Reply to this email or message us on WhatsApp at ${CONTACT_WHATSAPP}, mentioning your enrolment code.</p>`);
+  const adminHtml = shell(`
+<p><b>UPI payment to verify</b></p>
+<p>Check your bank app for this UPI reference, then press Approve or Reject in Admin.</p>
+<table style="font-size:14px">
+${row("Name", escapeHtml(e.name))}
+${row("Course", course)}
+${row("Amount", escapeHtml(rupeesOf(e)))}
+${row("UPI reference (UTR)", `<b>${escapeHtml(e.upiUtr || "")}</b>`)}
+${row("Enrolment code", escapeHtml(e.upiCode || ""))}
+${row("Email", escapeHtml(e.email))}
+${row("WhatsApp", escapeHtml(e.phone))}
+${row("Country", escapeHtml(e.country || ""))}
+</table>
+<p><a href="${site}/admin/payments?show=upi" style="color:#8A3B0F">Open Admin → Students &amp; payments → UPI to check</a></p>`);
+  const results = await Promise.allSettled([
+    t.sendMail({ from, to: e.email, replyTo: adminTo, subject: `Enrolment received: ${e.courseTitle}`, html: studentHtml }),
+    t.sendMail({ from, to: adminTo, replyTo: e.email, subject: `UPI to verify: ${rupeesOf(e)} · ${e.courseTitle} — ${e.name} · UTR ${e.upiUtr}`, html: adminHtml }),
+  ]);
+  results.forEach((r) => { if (r.status === "rejected") console.error("UPI received email failed:", r.reason); });
+  return results.every((r) => r.status === "fulfilled");
+}
+
+/** Admin could not find the UPI payment: a polite note asking the student to contact us. */
+export async function sendUpiRejectedEmail(e: IEnrollment): Promise<boolean> {
+  const t = getTransporter();
+  if (!t) return false;
+  const from = `"Mantra Academy" <${process.env.GMAIL_USER}>`;
+  const adminTo = process.env.ADMIN_NOTIFY_EMAIL || process.env.GMAIL_USER!;
+  const first = escapeHtml(String(e.name).split(" ")[0]);
+  const wa = `https://wa.me/${CONTACT_WHATSAPP.replace(/\D/g, "")}`;
+  try {
+    await t.sendMail({
+      from, to: e.email, replyTo: adminTo,
+      subject: `About your enrolment: ${e.courseTitle}`,
+      html: shell(`
+<p>Namaste ${first},</p>
+<p>Thank you for enrolling in <b>${escapeHtml(e.courseTitle)}</b>. We couldn't match your UPI payment yet (reference <b>${escapeHtml(e.upiUtr || "")}</b>).</p>
+<p>This is usually a small mix-up, such as a mistyped reference number. Please message us on WhatsApp at <a href="${wa}" style="color:#8A3B0F">${CONTACT_WHATSAPP}</a> with a screenshot of your payment and your enrolment code <b>${escapeHtml(e.upiCode || "")}</b>, and we'll sort it out quickly.</p>
+<p>With regards,<br>Mantra Academy</p>`),
+    });
+    return true;
+  } catch (err) {
+    console.error("UPI rejected email failed:", err);
+    return false;
+  }
 }
 
 // ---- Waitlist ----

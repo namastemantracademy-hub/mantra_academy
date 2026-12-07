@@ -24,7 +24,7 @@ declare global {
 
 const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
-function loadCheckoutScript(): Promise<boolean> {
+export function loadCheckoutScript(): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   if (window.Razorpay) return Promise.resolve(true);
   return new Promise((resolve) => {

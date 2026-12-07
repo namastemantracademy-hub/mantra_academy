@@ -16,7 +16,8 @@ function imageUrl(img: any): string {
 }
 
 /** One course card (used on the courses list and the home page). Needs IllustrationSprite on the page. */
-export function CourseCard({ c, onPay, onWait }: { c: Course; onPay: (c: Course) => void; onWait: (c: Course) => void }) {
+/** "Pay & Enroll" opens the checkout page (UPI or card). */
+export function CourseCard({ c, onWait }: { c: Course; onPay?: (c: Course) => void; onWait: (c: Course) => void }) {
   const x = getCourseExperience(c.slug);
   const text = resolveContent(c as any, x);
   const title = text.title;
@@ -59,7 +60,7 @@ export function CourseCard({ c, onPay, onWait }: { c: Course; onPay: (c: Course)
             {wait ? (
               <button type="button" className="btn" onClick={() => onWait(c)}>Join the waitlist</button>
             ) : (
-              <button type="button" className="btn" onClick={() => onPay(c)}>Pay &amp; Enroll</button>
+              <Link className="btn" href={`/enroll/${c.slug}`}>Pay &amp; Enroll</Link>
             )}
           </div>
         </div>

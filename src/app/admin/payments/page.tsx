@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { getJSON, courseName, rupees, dateTime, waNumber, waText, WA_MESSAGES, type AdminEnrollment } from "@/lib/admin-data";
 
-type Show = "paid" | "unfinished" | "all";
-const STATUS_LABEL: Record<string, string> = { paid: "Paid", created: "Not finished", failed: "Failed" };
+type Show = "upi" | "paid" | "unfinished" | "all";
+const STATUS_LABEL: Record<string, string> = { paid: "Paid", created: "Not finished", failed: "Failed", pending: "UPI · to check", rejected: "UPI · rejected" };
 
 export default function PaymentsPage() {
   const [rows, setRows] = useState<AdminEnrollment[]>([]);
@@ -13,27 +13,50 @@ export default function PaymentsPage() {
   const [show, setShow] = useState<Show>("paid");
   const [course, setCourse] = useState("all");
   const [q, setQ] = useState("");
+  const [busyId, setBusyId] = useState("");
+  const [msg, setMsg] = useState("");
+
+  // UPI: approve only after you see the payment (amount + UPI reference) in your bank app.
+  const review = async (r: AdminEnrollment, action: "approve" | "reject") => {
+    const ask = action === "approve"
+      ? `Approve ${r.name}'s UPI payment of ${rupees(r.amount)}?\n\nUPI reference: ${r.upiUtr}\n\nOnly approve if you can see this payment in your bank app. ${r.name.split(" ")[0]} will get the confirmation email.`
+      : `Reject ${r.name}'s UPI payment?\n\nUPI reference: ${r.upiUtr}\n\n${r.name.split(" ")[0]} will get a polite email asking them to contact you on WhatsApp.`;
+    if (!window.confirm(ask)) return;
+    setBusyId(r._id); setMsg("");
+    try {
+      const res = await fetch(`/api/admin/enrollments/${r._id}/review`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d?.error || "Could not save");
+      setRows((all) => all.map((x) => (x._id === r._id ? { ...x, status: d.status, paidAt: d.status === "paid" ? new Date().toISOString() : x.paidAt } : x)));
+      setMsg(action === "approve" ? `Approved. ${d.emailed ? "Confirmation email sent" : "Saved, but the email could not be sent — please message them"} to ${r.name}.` : `Rejected. ${r.name} was asked to contact you on WhatsApp.`);
+    } catch (e: any) {
+      setMsg(e?.message || "Could not save. Try again.");
+    } finally {
+      setBusyId("");
+    }
+  };
 
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("show");
-    if (s === "unfinished" || s === "all") setShow(s);
+    if (s === "unfinished" || s === "all" || s === "upi") setShow(s);
     getJSON<AdminEnrollment[]>("/api/admin/enrollments", []).then((r) => { setRows(r); setLoading(false); });
   }, []);
 
   const courses = useMemo(() => Array.from(new Set(rows.map((r) => r.courseSlug))), [rows]);
   const list = rows.filter((r) =>
-    (show === "all" || (show === "paid" ? r.status === "paid" : r.status !== "paid")) &&
+    (show === "all" || (show === "paid" ? r.status === "paid" : show === "upi" ? r.status === "pending" : r.status === "created" || r.status === "failed")) &&
     (course === "all" || r.courseSlug === course) &&
-    (!q.trim() || `${r.name} ${r.email} ${r.phone} ${r.razorpayPaymentId || ""}`.toLowerCase().includes(q.trim().toLowerCase())),
+    (!q.trim() || `${r.name} ${r.email} ${r.phone} ${r.razorpayPaymentId || ""} ${r.upiUtr || ""} ${r.upiCode || ""}`.toLowerCase().includes(q.trim().toLowerCase())),
   );
+  const upiCount = rows.filter((r) => r.status === "pending").length;
   const total = list.filter((r) => r.status === "paid").reduce((s, r) => s + r.amount, 0);
 
   const downloadCSV = () => {
-    const head = ["Name", "Phone", "Email", "Course", "Amount (₹)", "Status", "Date", "Payment ID", "Order ID"];
+    const head = ["Name", "Phone", "Email", "Course", "Amount (₹)", "Status", "Date", "Payment ID / UPI reference", "Order ID"];
     const esc = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const lines = list.map((r) => [
       r.name, r.phone, r.email, courseName(r.courseSlug, r.courseTitle), String(Math.round(r.amount / 100)),
-      STATUS_LABEL[r.status] || r.status, dateTime(r.paidAt || r.createdAt), r.razorpayPaymentId || "", r.razorpayOrderId,
+      STATUS_LABEL[r.status] || r.status, dateTime(r.paidAt || r.createdAt), r.razorpayPaymentId || r.upiUtr || "", r.razorpayOrderId,
     ].map(esc).join(","));
     const blob = new Blob(["﻿" + [head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -50,9 +73,9 @@ export default function PaymentsPage() {
 
       <div className="adm-toolbar">
         <div className="adm-seg" role="tablist" aria-label="Show">
-          {(["paid", "unfinished", "all"] as Show[]).map((s) => (
+          {(["upi", "paid", "unfinished", "all"] as Show[]).map((s) => (
             <button key={s} type="button" role="tab" aria-selected={show === s} className={show === s ? "on o" : ""} onClick={() => setShow(s)}>
-              {s === "paid" ? "Paid" : s === "unfinished" ? "Not finished" : "All"}
+              {s === "upi" ? `UPI to check${upiCount ? ` (${upiCount})` : ""}` : s === "paid" ? "Paid" : s === "unfinished" ? "Not finished" : "All"}
             </button>
           ))}
         </div>
@@ -67,7 +90,9 @@ export default function PaymentsPage() {
       <p className="adm-muted" style={{ marginBottom: 12 }}>
         {loading ? "Loading…" : `${list.length} ${list.length === 1 ? "entry" : "entries"}${total ? ` · ${rupees(total)} received` : ""}`}
         {show === "unfinished" && !loading && " · these people opened the payment window but didn’t pay"}
+        {show === "upi" && !loading && " · find each UPI reference in your bank app, then Approve. Nothing is marked paid until you do."}
       </p>
+      {msg && <div className="adm-card" role="status" style={{ marginBottom: 12 }}>{msg}</div>}
 
       <div className="adm-plist">
         {!loading && list.length === 0 && <div className="adm-card adm-muted">Nothing here yet.</div>}
@@ -79,7 +104,16 @@ export default function PaymentsPage() {
               <span className={`adm-pill ${r.status}`}>{STATUS_LABEL[r.status] || r.status}</span>
               {r.source === "google-form" && <> · <span className="adm-pill created" title="Registered on the Google Form and paid outside the website">Google Form · paid outside website</span></>}
             </div>
-            <div className="adm-muted" style={{ wordBreak: "break-all" }}>{r.email}{r.razorpayPaymentId ? ` · ${r.razorpayPaymentId}` : ""}</div>
+            <div className="adm-muted" style={{ wordBreak: "break-all" }}>{r.email}{r.razorpayPaymentId ? ` · ${r.razorpayPaymentId}` : ""}{r.country ? ` · ${r.country}` : ""}</div>
+            {r.method === "upi" && (
+              <div className="adm-muted">UPI reference <b style={{ letterSpacing: ".06em" }}>{r.upiUtr}</b> · code {r.upiCode}</div>
+            )}
+            {r.status === "pending" && (
+              <div className="acts">
+                <button type="button" className="adm-btn" disabled={busyId === r._id} onClick={() => review(r, "approve")}>✓ Approve — I see it in my bank</button>
+                <button type="button" className="adm-btn sec" disabled={busyId === r._id} onClick={() => review(r, "reject")}>Reject</button>
+              </div>
+            )}
             <div className="acts">
               <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}>📞 {r.phone}</a>
               <a href={`https://wa.me/${waNumber(r.phone)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
