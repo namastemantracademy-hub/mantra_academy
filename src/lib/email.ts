@@ -54,7 +54,7 @@ export async function sendEnrollmentEmails(e: IEnrollment, { notifyAdmin = true 
   const course = escapeHtml(e.courseTitle);
   const isUpi = e.method === "upi";
   const paymentId = escapeHtml((isUpi ? e.upiUtr : e.razorpayPaymentId) || "");
-  const paymentLabel = isUpi ? "UPI reference" : "Payment ID";
+  const paymentLabel = isUpi ? "UTR (UPI reference)" : "Payment ID";
   const amount = escapeHtml(formatAmount(e));
 
   const studentHtml = shell(`
@@ -117,7 +117,7 @@ export async function sendUpiReceivedEmails(e: IEnrollment): Promise<boolean> {
 <p>We've received your enrolment for <b>${course}</b>. We'll confirm within 24 hours once your payment is verified.</p>
 <table style="font-size:14px;margin:12px 0">
 ${row("Amount", escapeHtml(rupeesOf(e)) + " via UPI")}
-${row("UPI reference", escapeHtml(e.upiUtr || ""))}
+${row("UTR (UPI reference)", escapeHtml(e.upiUtr || ""))}
 ${row("Enrolment code", escapeHtml(e.upiCode || ""))}
 </table>
 <p>Your confirmation email will include the WhatsApp group link and class details.</p>
@@ -158,7 +158,7 @@ export async function sendUpiRejectedEmail(e: IEnrollment): Promise<boolean> {
       subject: `About your enrolment: ${e.courseTitle}`,
       html: shell(`
 <p>Namaste ${first},</p>
-<p>Thank you for enrolling in <b>${escapeHtml(e.courseTitle)}</b>. We couldn't match your UPI payment yet (reference <b>${escapeHtml(e.upiUtr || "")}</b>).</p>
+<p>Thank you for enrolling in <b>${escapeHtml(e.courseTitle)}</b>. We couldn't match your UPI payment yet (UTR <b>${escapeHtml(e.upiUtr || "")}</b>).</p>
 <p>This is usually a small mix-up, such as a mistyped reference number. Please message us on WhatsApp at <a href="${wa}" style="color:#8A3B0F">${CONTACT_WHATSAPP}</a> with a screenshot of your payment and your enrolment code <b>${escapeHtml(e.upiCode || "")}</b>, and we'll sort it out quickly.</p>
 <p>With regards,<br>Mantra Academy</p>`),
     });

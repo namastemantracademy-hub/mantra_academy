@@ -18,7 +18,7 @@ const BodySchema = z.object({
   email: z.string().trim().email("Enter a valid email").max(200),
   phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a valid WhatsApp number"),
   country: z.string().trim().max(60).optional(),
-  utr: z.string().trim().regex(UTR_RE, "The UPI reference number has exactly 12 digits."),
+  utr: z.string().trim().regex(UTR_RE, "Please enter the 12-digit UTR from your UPI app."),
   code: z.string().trim().max(20).optional(),
   ...consentBody,
 });
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
     // The same UPI reference can be used only once.
     if (await Enrollment.exists({ upiUtr: utr })) {
-      return NextResponse.json({ error: "This UPI reference number has already been used for an enrolment. Please check the number, or message us on WhatsApp." }, { status: 409 });
+      return NextResponse.json({ error: "This UTR has already been used for an enrolment. Please check the number, or message us on WhatsApp." }, { status: 409 });
     }
     // Light protection against repeated submissions.
     const recent = await Enrollment.countDocuments({ method: "upi", email: email.toLowerCase(), createdAt: { $gt: new Date(Date.now() - 60 * 60 * 1000) } });
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, code, utr, amount, email: enrollment.email });
   } catch (err: any) {
     if (err?.code === 11000) {
-      return NextResponse.json({ error: "This UPI reference number has already been used for an enrolment. Please check the number, or message us on WhatsApp." }, { status: 409 });
+      return NextResponse.json({ error: "This UTR has already been used for an enrolment. Please check the number, or message us on WhatsApp." }, { status: 409 });
     }
     console.error("UPI enrolment failed:", err);
     return NextResponse.json({ error: "Could not save your enrolment. Please try again in a moment." }, { status: 500 });

@@ -34,6 +34,7 @@ export function EnrollCheckout({ slug, title, price, feeType, payable, startLine
   const [method, setMethod] = useState<"upi" | "card">(upi ? "upi" : "card");
   const [chosen, setChosen] = useState(false); // once the student picks, the country no longer changes it
   const [utr, setUtr] = useState("");
+  const [utrWarn, setUtrWarn] = useState("");
   const [agree, setAgree] = useState(false);
   const [guardian, setGuardian] = useState(false);
   const [error, setError] = useState("");
@@ -49,6 +50,24 @@ export function EnrollCheckout({ slug, title, price, feeType, payable, startLine
     setCountry(c);
     if (!chosen && upi) setMethod(c === "India" ? "upi" : "card");
   };
+  // The UTR is the 12-digit number your bank shows. Apps give it different names, and also show their own IDs
+  // (PhonePe "T2612…", which has letters and more digits). Never cut a wrong number down to 12 digits: ask again.
+  const onUtr = (raw: string) => {
+    clear();
+    const v = raw.replace(/[\s-]/g, "");
+    if (/[a-z]/i.test(v)) {
+      setUtr("");
+      return setUtrWarn("That looks like the app’s own transaction ID (it has letters). Please copy the 12-digit UTR instead. In PhonePe it’s under “Debited from”.");
+    }
+    const d = v.replace(/\D/g, "");
+    if (d.length > 12) {
+      setUtr("");
+      return setUtrWarn(`That number has ${d.length} digits, but the UTR has exactly 12. Please copy the UTR again.`);
+    }
+    setUtrWarn("");
+    setUtr(d);
+  };
+
   const pick = (m: "upi" | "card") => { setMethod(m); setChosen(true); clear(); };
 
   const copyId = async () => {
@@ -60,7 +79,7 @@ export function EnrollCheckout({ slug, title, price, feeType, payable, startLine
     if (name.trim().length < 2) return "Please enter your full name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "Please enter a valid email address.";
     if (!/^\+?[0-9 ()-]{7,20}$/.test(phone.trim())) return "Please enter your WhatsApp number, with country code if outside India.";
-    if (method === "upi" && !/^\d{12}$/.test(utr)) return "The UPI reference number has exactly 12 digits. Please check it in your UPI app.";
+    if (method === "upi" && !/^\d{12}$/.test(utr)) return "Please enter the 12-digit UTR from your UPI app (see the help under the box).";
     if (!agree) return "Please tick the box to agree to the terms.";
     if (child && !guardian) return "Please confirm you are the child's parent or guardian.";
     return "";
@@ -160,7 +179,7 @@ export function EnrollCheckout({ slug, title, price, feeType, payable, startLine
             <dl className="uco-receipt">
               <div><dt>Course</dt><dd>{title}</dd></div>
               <div><dt>Amount</dt><dd>{fee} via UPI</dd></div>
-              <div><dt>UPI reference</dt><dd>{done.utr}</dd></div>
+              <div><dt>UTR</dt><dd>{done.utr}</dd></div>
               <div><dt>Enrolment code</dt><dd>{done.code}</dd></div>
               <div><dt>Email</dt><dd>{done.email}</dd></div>
             </dl>
@@ -231,10 +250,18 @@ export function EnrollCheckout({ slug, title, price, feeType, payable, startLine
                         <p className="uco-id">Note <code>{upi.code}</code></p>
                       </div>
                     </div>
-                    <label className="uco-field uco-utr"><span>After paying: UPI reference number (12 digits)</span>
-                      <input inputMode="numeric" autoComplete="off" maxLength={12} value={utr}
-                        onChange={(e) => { setUtr(e.target.value.replace(/\D/g, "").slice(0, 12)); clear(); }} placeholder="e.g. 412345678901" aria-describedby="utr-help" />
-                      <small id="utr-help">Find it in your UPI app under payment details (also called UTR or UPI Ref No.).</small>
+                    <label className="uco-field uco-utr"><span>After paying: UTR / UPI reference number (12 digits)</span>
+                      <input inputMode="numeric" autoComplete="off" value={utr}
+                        onChange={(e) => onUtr(e.target.value)} placeholder="e.g. 282992157935" aria-describedby="utr-help utr-warn" aria-invalid={Boolean(utrWarn)} />
+                      {utrWarn ? <small id="utr-warn" className="uco-warn" role="alert">{utrWarn}</small>
+                        : utr.length > 0 && utr.length < 12 ? <small id="utr-warn" className="uco-count">{utr.length} of 12 digits</small> : null}
+                      <span className="uco-where" id="utr-help">
+                        <b>Where to find it: open the payment in your app</b>
+                        <span><em>PhonePe</em> “UTR”, under “Debited from”</span>
+                        <span><em>Google Pay</em> “UPI transaction ID”</span>
+                        <span><em>Paytm</em> “UPI Ref No.”</span>
+                        <span><em>BHIM / bank app</em> “UTR” or “RRN”</span>
+                      </span>
                     </label>
                   </div>
                 ) : (

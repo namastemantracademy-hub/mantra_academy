@@ -92,7 +92,7 @@ export default function PaymentsPage() {
       <p className="adm-muted" style={{ marginBottom: 12 }}>
         {loading ? "Loading…" : `${list.length} ${list.length === 1 ? "entry" : "entries"}${total ? ` · ${rupees(total)} received` : ""}`}
         {show === "unfinished" && !loading && " · these people opened the payment window but didn’t pay"}
-        {show === "upi" && !loading && " · find each UPI reference in your bank app, then Approve. Nothing is marked paid until you do."}
+        {show === "upi" && !loading && " · find each UTR (or the enrolment code in the payment note) in your bank app, then Approve. Nothing is marked paid until you do."}
       </p>
       {msg && <div className="adm-card" role="status" style={{ marginBottom: 12 }}>{msg}</div>}
 
@@ -108,12 +108,12 @@ export default function PaymentsPage() {
             </div>
             <div className="adm-muted" style={{ wordBreak: "break-all" }}>{r.email}{r.razorpayPaymentId ? ` · ${r.razorpayPaymentId}` : ""}{r.country ? ` · ${r.country}` : ""}</div>
             {r.method === "upi" && (
-              <div className="adm-muted">UPI reference <b style={{ letterSpacing: ".06em" }}>{r.upiUtr}</b> · code {r.upiCode}</div>
+              <div className="adm-muted">UTR <b style={{ letterSpacing: ".06em" }}>{r.upiUtr}</b> · code {r.upiCode}</div>
             )}
             {r.status === "pending" && (ask?.id === r._id ? (
               <div className="adm-card" role="alertdialog" aria-label="Please confirm" style={{ marginTop: 10, background: ask.action === "approve" ? "#eef7f0" : "#fbefed" }}>
                 {ask.action === "approve" ? (
-                  <p style={{ margin: "0 0 10px" }}><b>Approve {rupees(r.amount)} from {r.name}?</b><br />Only if you can see UPI reference <b>{r.upiUtr}</b> in your bank app. {r.name.split(" ")[0]} will get the confirmation email.</p>
+                  <p style={{ margin: "0 0 10px" }}><b>Approve {rupees(r.amount)} from {r.name}?</b><br />Only if you can see UTR <b>{r.upiUtr}</b> in your bank app. {r.name.split(" ")[0]} will get the confirmation email.</p>
                 ) : (
                   <p style={{ margin: "0 0 10px" }}><b>Reject {r.name}’s payment?</b><br />{r.name.split(" ")[0]} will get a polite email asking them to contact you on WhatsApp.</p>
                 )}

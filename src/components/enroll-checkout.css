@@ -57,6 +57,13 @@
 .sacred .uco-id button{background:none;border:0;color:var(--gold2);font:600 13px var(--sans);cursor:pointer;padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
 .sacred .uco-utr{margin-top:6px;padding-top:16px;border-top:1px solid rgba(217,169,78,.18)}
 .sacred .uco-utr input{font-size:19px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.sacred .uco-warn{color:#FFB4A2;font-size:13.5px!important;line-height:1.45}
+.sacred .uco-count{color:var(--gold-soft)!important}
+.sacred .uco-where{display:flex;flex-direction:column;gap:4px;margin-top:4px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.18);color:var(--muted);font-size:13px;line-height:1.45}
+.sacred .uco-where b{color:var(--body);font-weight:600}
+.sacred .uco-where b{margin-bottom:4px}
+.sacred .uco-where>span{display:grid;grid-template-columns:108px 1fr;gap:10px;align-items:baseline}
+.sacred .uco-where em{font-style:normal;color:var(--ivory);font-weight:600}
 .sacred .uco-cardnote{color:var(--muted);font-size:14.5px;padding:4px 2px}
 
 /* Agree, errors, submit */
