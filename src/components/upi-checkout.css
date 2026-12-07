@@ -1,0 +1,92 @@
+/* Checkout (preview): Sacred / Soft Kumkum, site colours and fonts only. Mobile first. */
+.sacred.uco{padding-bottom:72px}
+.sacred .uco-preview{background:var(--bg2);border-bottom:1px solid var(--line);color:var(--gold-soft);font-size:12.5px;letter-spacing:.04em;text-align:center;padding:8px 16px}
+.sacred .uco-wrap{max-width:640px;padding-top:28px}
+.sacred .uco-back{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;margin-bottom:18px}
+.sacred .uco-back:hover{color:var(--gold2)}
+.sacred .uco-h1{font:500 34px/1.12 var(--serif);color:var(--ivory);margin:8px 0 20px}
+.sacred .uco-h1 em{color:var(--gold-soft);font-style:italic}
+
+/* Course + fee */
+.sacred .uco-sum{max-width:none;padding:18px 20px}
+.sacred .uco-sum-row{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:14.5px;line-height:1.5}
+.sacred .uco-sum-row svg{width:22px;height:22px;flex:none;margin-top:2px;color:var(--gold)}
+.sacred .uco-sum-row b{display:block;color:var(--ivory);font-size:16px;font-weight:600}
+.sacred .uco-fee{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(217,169,78,.18)}
+.sacred .uco-fee span{color:var(--body);font-size:15px}
+.sacred .uco-fee small{display:block;color:var(--soft);font-size:12.5px}
+.sacred .uco-fee b{font:600 30px/1 var(--serif);color:var(--gold2)}
+
+/* Steps */
+.sacred .uco-form{margin-top:30px;display:flex;flex-direction:column;gap:26px}
+.sacred .uco-step{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.sacred .uco-step legend{display:flex;align-items:center;gap:10px;font:500 22px/1.2 var(--serif);color:var(--ivory);margin-bottom:14px;padding:0}
+.sacred .uco-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid rgba(217,169,78,.6);color:var(--gold2);font:600 14px var(--sans)}
+.sacred .uco-field{display:flex;flex-direction:column;gap:6px}
+.sacred .uco-field>span{font-size:14px;color:var(--body);font-weight:500}
+.sacred .uco-field input,.sacred .uco-field select{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ivory);font:16px var(--sans);padding:12px 14px;outline:none}
+.sacred .uco-field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:38px}
+.sacred .uco-field select option{background:var(--bg2);color:var(--ivory)}
+.sacred .uco-field input::placeholder{color:rgba(220,198,163,.45)}
+.sacred .uco-field input:focus,.sacred .uco-field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,178,92,.18)}
+.sacred .uco-field small{color:var(--soft);font-size:13px;line-height:1.45}
+.sacred .uco-two{display:grid;grid-template-columns:1fr;gap:14px}
+
+/* Payment choice */
+.sacred .uco-opts{display:flex;flex-direction:column;gap:10px}
+.sacred .uco-opt{position:relative;display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.12);cursor:pointer}
+.sacred .uco-opt input{position:absolute;opacity:0;pointer-events:none}
+.sacred .uco-opt.on{border-color:var(--gold);background:linear-gradient(160deg,rgba(110,44,32,.55),rgba(58,25,20,.85));box-shadow:var(--glow)}
+.sacred .uco-opt:has(input:focus-visible){outline:2px solid var(--gold2);outline-offset:2px}
+.sacred .uco-dot{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:2px solid var(--soft)}
+.sacred .uco-opt.on .uco-dot{border-color:var(--gold2);background:radial-gradient(circle,var(--gold2) 0 4px,transparent 5px)}
+.sacred .uco-opt-t b{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ivory);font-size:16px;font-weight:600}
+.sacred .uco-opt-t small{display:block;margin-top:3px;color:var(--muted);font-size:13.5px;line-height:1.45}
+.sacred .uco-badge{font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(217,169,78,.55);background:rgba(217,169,78,.1);border-radius:999px;padding:2px 9px}
+
+/* UPI panel */
+.sacred .uco-upi{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:18px;border:1px dashed rgba(217,169,78,.4);background:rgba(0,0,0,.12)}
+.sacred .uco-app{min-height:52px}
+.sacred .uco-or{text-align:center;color:var(--soft);font-size:13px}
+.sacred .uco-qr-box{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.sacred .uco-qr{width:200px;height:200px;border-radius:14px;overflow:hidden;background:#fff;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sacred .uco-qr svg{display:block;width:100%;height:100%}
+.sacred .uco-amt{font:600 28px/1 var(--serif);color:var(--gold2)}
+.sacred .uco-qr-info p{color:var(--muted);font-size:14px;line-height:1.5;margin-top:6px}
+.sacred .uco-id{font-size:13px!important;color:var(--soft)!important}
+.sacred .uco-id code{font-family:var(--sans);color:var(--ivory);background:rgba(0,0,0,.25);border-radius:6px;padding:2px 7px}
+.sacred .uco-id button{background:none;border:0;color:var(--gold2);font:600 13px var(--sans);cursor:pointer;padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
+.sacred .uco-utr{margin-top:6px;padding-top:16px;border-top:1px solid rgba(217,169,78,.18)}
+.sacred .uco-utr input{font-size:19px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.sacred .uco-cardnote{color:var(--muted);font-size:14.5px;padding:4px 2px}
+
+/* Agree, errors, submit */
+.sacred .uco-agree{display:flex;gap:12px;align-items:flex-start;color:var(--body);font-size:14px;line-height:1.5;cursor:pointer}
+.sacred .uco-agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.sacred .uco-agree a,.sacred .uco-small a{color:var(--gold2);text-underline-offset:3px}
+.sacred .uco-error{color:#FFB4A2;background:rgba(160,40,30,.22);border:1px solid rgba(255,140,120,.35);border-radius:12px;padding:10px 14px;font-size:14px}
+.sacred .uco-submit{font-size:17px;min-height:56px}
+.sacred .uco-small{color:var(--soft);font-size:13px;line-height:1.5}
+.sacred .uco-small.center{text-align:center;margin-top:-12px}
+
+/* After submit */
+.sacred .uco-done{text-align:center;padding:30px 0 10px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sacred .uco-done-icon svg{width:84px;height:84px}
+.sacred .uco-done .uco-h1{margin:4px 0 2px}
+.sacred .uco-lead{color:var(--body);font-size:16.5px;line-height:1.65;max-width:520px}
+.sacred .uco-receipt{width:100%;max-width:460px;margin:12px 0 6px;border:1px solid var(--line);border-radius:18px;background:rgba(0,0,0,.12);text-align:left;padding:6px 18px}
+.sacred .uco-receipt div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(217,169,78,.14);font-size:14.5px}
+.sacred .uco-receipt div:last-child{border-bottom:0}
+.sacred .uco-receipt dt{color:var(--soft)}
+.sacred .uco-receipt dd{margin:0;color:var(--ivory);text-align:right;word-break:break-word}
+.sacred .uco-done .btn.ghost{margin-top:10px}
+
+/* Bigger screens: QR beside its details; no "open UPI app" button (you can't tap into an app on a computer) */
+@media (min-width:700px){
+  .sacred .uco-wrap{padding-top:44px}
+  .sacred .uco-h1{font-size:44px}
+  .sacred .uco-two{grid-template-columns:1fr 1fr}
+  .sacred .uco-app,.sacred .uco-or{display:none}
+  .sacred .uco-qr-box{flex-direction:row;text-align:left;gap:22px}
+  .sacred .uco-upi{padding:22px}
+}
