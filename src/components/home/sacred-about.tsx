@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import { TEACHERS } from "@/lib/course-experience";
 import { Illus, IllustrationSprite } from "@/components/course/illustrations";
-import { Mandala, GurukulaCycle, VisionMission, Shloka, useReveal, WHATSAPP_CHANNEL } from "./sacred-home";
+import { GurukulaCycle, VisionMission, Shloka, useReveal, WHATSAPP_CHANNEL } from "./sacred-home";
 import "@/components/course/sacred-course.css";
 
 const BIOS: Record<"karthik" | "jyothi" | "vishwa", string[]> = {
@@ -39,8 +39,7 @@ export function SacredAbout() {
       <IllustrationSprite />
 
       {/* HERO */}
-      <header className="hero">
-        <Mandala />
+      <header className="hero glow">
         <div className="wrap grid">
           <div className="hero-text">
             <div className="eyebrow">✦ About Mantra Academy</div>
