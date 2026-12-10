@@ -11,7 +11,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { usePathname } from "next/navigation";
 import { AppProvider } from "@/context/AppDataContext";
 // Self-hosted fonts for every page (no request to Google Fonts).
-import { cormorant, inter, montserrat } from "./courses/[slug]/fonts";
+import { cormorant, inter, montserrat, redHat } from "./courses/[slug]/fonts";
 
 // export const metadata: Metadata = {
 //   title: "Mantra Academy",
@@ -35,7 +35,7 @@ export default function RootLayout({
 
 
   return (
-    <html lang="en" className={cn(cormorant.variable, inter.variable, montserrat.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn(cormorant.variable, inter.variable, montserrat.variable, redHat.variable)} suppressHydrationWarning>
       <head>
         {/* Course pages set their own title and description (generateMetadata). */}
         {!isFullBleed && <title>Mantra Academy</title>}

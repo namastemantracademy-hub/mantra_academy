@@ -20,18 +20,6 @@ const FILTERS: [Group, string][] = [
 ];
 const WHATSAPP_UPDATES = "https://wa.me/919108787550?text=" + encodeURIComponent("Namaste! Please send me updates about new batches at Mantra Academy.");
 
-function Mandala() {
-  const petals = Array.from({ length: 12 }, (_, i) => i * 30);
-  return (
-    <svg className="mandala" viewBox="0 0 200 200" aria-hidden>
-      <g fill="none" stroke="#D9A94E" strokeWidth=".6">
-        {[96, 80, 60, 40].map((r) => <circle key={r} cx="100" cy="100" r={r} />)}
-        {petals.map((d) => <path key={d} d="M100 4 C112 30 112 50 100 60 C88 50 88 30 100 4Z" transform={`rotate(${d} 100 100)`} />)}
-      </g>
-    </svg>
-  );
-}
-
 const FAQS = [
   { q: "Are the classes live?", a: "Yes. Classes are taught live on Google Meet by our āchāryas, and every class is recorded so you can revise or catch up." },
   { q: "Do I need to know Sanskrit?", a: "No. Our courses start from the sounds and the script. Most of our students have no Sanskrit background." },
@@ -81,8 +69,7 @@ export function SacredCoursesList({ courses }: { courses: Course[] }) {
       )}
 
       {/* HERO */}
-      <header className="hero lhero">
-        <Mandala />
+      <header className="hero lhero glow">
         <div className="wrap center hero-text">
           <div className="eyebrow">✦ Live &amp; guided sādhana courses</div>
           <h1>Learn the way it has <em>always been taught</em></h1>

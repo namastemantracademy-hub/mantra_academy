@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { Illus, IllustrationSprite } from "@/components/course/illustrations";
-import { Mandala, useReveal } from "./sacred-home";
+import { useReveal } from "./sacred-home";
 import type { Video } from "@/lib/youtube";
 import "@/components/course/sacred-course.css";
 
@@ -59,8 +59,7 @@ export function SacredWisdom({ videos, posts, channelUrl }: { videos: Video[]; p
     <div className="sacred home wisdom" ref={rootRef}>
       <IllustrationSprite />
 
-      <header className="hero lhero">
-        <Mandala />
+      <header className="hero lhero glow">
         <div className="wrap center hero-text">
           <div className="eyebrow">✦ Free teachings</div>
           <h1>Wisdom <em className="h1em">for every seeker</em></h1>

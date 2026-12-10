@@ -984,3 +984,43 @@ html[data-aread="paper"] .sacred .aread .aprosa ul li::before{color:#A8731F}
 }
 /* no double line under the reading tools */
 .sacred .atools+.aprosa>.anum:first-child{border-top:0;padding-top:0;margin-top:.4em}
+
+/* Top section "glow" (Dec 2026): one calm colour with warm light falling from the top, no mandala, no colour step.
+   The 64px top border sits in the blank strip under the sticky menu so the light starts right under it. */
+.sacred .hero.glow{
+  margin-top:-64px;border-top:64px solid transparent;background-origin:border-box;
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 0%, rgba(232,140,76,.42) 0, rgba(180,84,48,.20) 38%, rgba(120,50,32,.08) 60%, rgba(43,21,18,0) 80%) border-box,
+    #2b1512;
+}
+.sacred.clist .lfilter{border-top-color:transparent}
+/* Headings everywhere: Red Hat Display. !important only on the family/weight so the many older
+   "font:500 46px var(--serif)" shorthands keep their sizes; font-size-adjust evens out the larger x-height
+   so headings keep roughly the old visual size. Verses, taglines, prices and step names stay Cormorant. */
+.sacred :is(h1,h2,h3,h4),.sacred :is(h1,h2,h3,h4) em{
+  font-family:var(--font-redhat),var(--sans)!important;font-weight:600!important;letter-spacing:-.012em;font-size-adjust:.43;
+}
+/* Home heading: gold-to-saffron light, slanted second line, fixed size */
+.sacred .hero.hmain h1,.sacred .hero.hmain h1 .h1em{
+  font-size-adjust:none;
+  background:linear-gradient(180deg,#FCEBC6 0%,#F4C67E 55%,#E8975A 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sacred .hero.hmain h1{font-size:62px;line-height:1.08}
+.sacred .hero.hmain h1 .h1em{font-style:italic}
+@media (max-width:900px){.sacred .hero.hmain h1{font-size:46px}}
+@media (max-width:480px){.sacred .hero.hmain h1{font-size:40px}}
+
+/* Article top: same glow, cover in a "Diya card" (rounded, glowing gold border) so the whole cover shows */
+.sacred.article .ahero{
+  margin-top:-64px;border-top:64px solid transparent;
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 0%, rgba(232,140,76,.42) 0, rgba(180,84,48,.20) 38%, rgba(120,50,32,.08) 60%, rgba(43,21,18,0) 80%) border-box,
+    #2b1512;
+}
+.sacred .aarch{border-radius:28px;border:3px solid #E9B04F;box-shadow:0 0 0 1px rgba(242,206,132,.25),0 0 46px rgba(240,170,80,.38)}
+.sacred .aarch::after{display:none}
+html[data-aread="paper"] .sacred .aread .aarch{border-color:#C9962F;box-shadow:0 10px 30px rgba(120,70,20,.18)}
+/* Reading (paper) mode and print: no dark glow behind the article title */
+html[data-aread="paper"] .sacred.article .ahero{background:transparent}
+@media print{.sacred.article .ahero,.sacred .hero.glow{margin-top:0;border-top:0;background:none}}

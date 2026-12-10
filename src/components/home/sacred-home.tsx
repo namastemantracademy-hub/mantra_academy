@@ -106,8 +106,7 @@ export function SacredHome({ courses, announcements, testimonies }: { courses: C
       )}
 
       {/* HERO */}
-      <header className="hero">
-        <Mandala />
+      <header className="hero glow hmain">
         <div className="wrap grid">
           <div className="hero-text">
             <div className="eyebrow">✦ Mantra Academy · Gurukula learning, online</div>
