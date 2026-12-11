@@ -200,7 +200,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
                 <span className="uh-tag">In the USA?</span>
                 <span className="uh-body">
                   <b>USA evening batch · groups of 8</b>
-                  <small>Tue &amp; Thu · 8:30 PM ET · from 5 Jan 2027</small>
+                  <small>Tue &amp; Thu · 8:30 PM ET · from 26 Jan 2027</small>
                 </span>
                 <span className="uh-go">{usa.price}<i>{usa.per}</i><em>See batch →</em></span>
               </a>
@@ -233,7 +233,7 @@ export function SacredCoursePage({ course, personalPricing = DEFAULT_PERSONAL_PR
                 <span className="uh-tag">In the USA?</span>
                 <span className="uh-body">
                   <b>USA evening batch · groups of 8</b>
-                  <small>Tue &amp; Thu · 8:30 PM ET · from 5 Jan 2027</small>
+                  <small>Tue &amp; Thu · 8:30 PM ET · from 26 Jan 2027</small>
                 </span>
                 <span className="uh-go">{usa.price}<i>{usa.per}</i><em>See batch →</em></span>
               </a>

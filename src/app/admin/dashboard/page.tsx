@@ -9,8 +9,8 @@ import { getCourseExperience } from "@/lib/course-experience";
 const DAY = 86400000;
 const RAZORPAY_PAGES = "https://dashboard.razorpay.com/app/paymentpages";
 // USA batch dates (Śrī Rudram).
-const USA_EARLY_BIRD_ENDS = new Date("2026-12-16T00:00:00+05:30").getTime();
-const USA_STARTS = new Date("2027-01-06T00:00:00+05:30").getTime();
+const USA_EARLY_BIRD_ENDS = new Date("2027-01-24T12:00:00+05:30").getTime();
+const USA_STARTS = new Date("2027-01-27T00:00:00+05:30").getTime();
 
 const initials = (name: string) => (name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
@@ -30,7 +30,7 @@ export default function TodayPage() {
   const usa = usaCourse ? getCourseExperience(usaCourse.slug).usaBatch : undefined;
   const t = Date.now();
   const usaNote = !usa || t > USA_STARTS ? null : t < USA_EARLY_BIRD_ENDS
-    ? { tone: "", text: <><b>USA batch:</b> free masterclass {usa.masterclass.label.replace(/^Join the free masterclass · /, "")}. Early-bird price $300 ends 15 Dec.</> }
+    ? { tone: "", text: <><b>USA batch:</b> free masterclass {usa.masterclass.label.replace(/^Join the free masterclass · /, "")}. Early-bird price $300 ends 23 Jan.</> }
     : { tone: "warn", text: <><b>USA batch:</b> the early-bird price has ended — remove the $300 option on your Razorpay page, and ask for it to be removed from the website.</> };
 
   return (
